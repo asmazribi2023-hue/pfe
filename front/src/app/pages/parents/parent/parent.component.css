@@ -1,0 +1,47 @@
+/* ── Grille formulaire parent (même style que enseignant) ── */
+
+.ens-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.ens-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ens-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5535;
+  margin-bottom: 0;
+}
+
+.ens-field .form-control {
+  border: 1.5px solid #EDD9BE !important;
+  border-radius: 8px !important;
+  background: #FFF8F0 !important;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.ens-field .form-control:focus {
+  border-color: #F0820F !important;
+  box-shadow: 0 0 0 3px rgba(240,130,15,0.12) !important;
+}
+
+/* Champ pleine largeur */
+.ens-field-full {
+  grid-column: 1 / -1;
+}
+
+@media (max-width: 576px) {
+  .ens-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .ens-field-full {
+    grid-column: 1;
+  }
+}

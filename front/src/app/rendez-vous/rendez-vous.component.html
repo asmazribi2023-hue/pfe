@@ -1,0 +1,35 @@
+<div class="rdv-wrap">
+  <h3>Rendez-vous</h3>
+
+  <div class="form-grid">
+    <select class="form-select" [(ngModel)]="form.enseignantId">
+      <option [ngValue]="null">Choisir enseignant</option>
+      <option *ngFor="let e of enseignants" [ngValue]="e.id">{{ e.nom }} {{ e.prenom }}</option>
+    </select>
+    <input type="date" class="form-control" [(ngModel)]="form.date">
+    <input type="time" class="form-control" [(ngModel)]="form.heure">
+    <button class="btn btn-primary" (click)="submit()">Envoyer</button>
+  </div>
+
+  <table class="table table-bordered mt-3">
+    <thead>
+      <tr>
+        <th>Enseignant</th>
+        <th>Date</th>
+        <th>Heure</th>
+        <th>Statut</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr *ngFor="let rv of rendezVous">
+        <td>{{ rv.enseignant?.nom }} {{ rv.enseignant?.prenom }}</td>
+        <td>{{ rv.date | date:'dd/MM/yyyy' }}</td>
+        <td>{{ rv.heure }}</td>
+        <td>{{ rv.statut }}</td>
+      </tr>
+      <tr *ngIf="rendezVous.length === 0">
+        <td colspan="4" class="text-center text-muted">Aucun résultat</td>
+      </tr>
+    </tbody>
+  </table>
+</div>

@@ -1,0 +1,283 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <h2 class="mb-4">
+        <i class="fas fa-credit-card me-2"></i>
+        Paiements en ligne
+      </h2>
+
+      <!-- Tabs -->
+      <ul class="nav nav-tabs mb-4">
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'factures'" 
+             (click)="activeTab = 'factures'" style="cursor: pointer;">
+            <i class="fas fa-file-invoice me-2"></i>
+            Factures à payer
+            <span class="badge bg-danger ms-2" *ngIf="facturesEnAttente.length > 0">
+              {{facturesEnAttente.length}}
+            </span>
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link" [class.active]="activeTab === 'historique'" 
+             (click)="activeTab = 'historique'" style="cursor: pointer;">
+            <i class="fas fa-history me-2"></i>
+            Historique des paiements
+          </a>
+        </li>
+      </ul>
+
+      <!-- Tab Content: Factures à payer -->
+      <div *ngIf="activeTab === 'factures'">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Factures en attente de paiement</h5>
+            
+            <div *ngIf="loadingFactures" class="text-center py-5">
+              <div class="spinner-border" role="status">
+                <span class="visually-hidden">Chargement...</span>
+              </div>
+            </div>
+
+            <div *ngIf="!loadingFactures && facturesEnAttente.length === 0" 
+                 class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              Aucune facture en attente de paiement.
+            </div>
+
+            <div *ngIf="!loadingFactures && facturesEnAttente.length > 0" 
+                 class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>N° Facture</th>
+                    <th>Type</th>
+                    <th>Libellé</th>
+                    <th>Élève</th>
+                    <th>Montant</th>
+                    <th>Date d'échéance</th>
+                    <th>Statut</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let facture of facturesEnAttente">
+                    <td><strong>{{facture.numeroFacture}}</strong></td>
+                    <td>{{getTypeLabel(facture.type)}}</td>
+                    <td>{{facture.libelle}}</td>
+                    <td>{{facture.eleve?.prenom}} {{facture.eleve?.nom}}</td>
+                    <td><strong>{{facture.montant}} DT</strong></td>
+                    <td>{{formatDate(facture.dateEcheance)}}</td>
+                    <td>
+                      <span class="badge" [ngClass]="getStatutClass(facture.statut)">
+                        {{getStatutLabel(facture.statut)}}
+                      </span>
+                    </td>
+                    <td>
+                      <button class="btn btn-primary btn-sm" 
+                              (click)="openPaiementModal(facture)">
+                        <i class="fas fa-credit-card me-1"></i>
+                        Payer
+                      </button>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Factures payées -->
+            <div *ngIf="facturesPayees.length > 0" class="mt-5">
+              <h5 class="card-title">Factures payées</h5>
+              <div class="table-responsive">
+                <table class="table table-sm">
+                  <thead>
+                    <tr>
+                      <th>N° Facture</th>
+                      <th>Type</th>
+                      <th>Montant</th>
+                      <th>Date de paiement</th>
+                      <th>Statut</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr *ngFor="let facture of facturesPayees">
+                      <td>{{facture.numeroFacture}}</td>
+                      <td>{{getTypeLabel(facture.type)}}</td>
+                      <td>{{facture.montant}} DT</td>
+                      <td>{{formatDateTime(facture.datePaiement)}}</td>
+                      <td>
+                        <span class="badge" [ngClass]="getStatutClass(facture.statut)">
+                          {{getStatutLabel(facture.statut)}}
+                        </span>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab Content: Historique -->
+      <div *ngIf="activeTab === 'historique'">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h5 class="card-title">Historique des transactions</h5>
+            
+            <div *ngIf="historiqueTransactions.length === 0" class="alert alert-info">
+              <i class="fas fa-info-circle me-2"></i>
+              Aucune transaction enregistrée.
+            </div>
+
+            <div *ngIf="historiqueTransactions.length > 0" class="table-responsive">
+              <table class="table table-hover">
+                <thead>
+                  <tr>
+                    <th>N° Transaction</th>
+                    <th>N° Facture</th>
+                    <th>Montant</th>
+                    <th>Méthode</th>
+                    <th>Date</th>
+                    <th>Statut</th>
+                    <th>Référence</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr *ngFor="let transaction of historiqueTransactions">
+                    <td><strong>{{transaction.numeroTransaction}}</strong></td>
+                    <td>{{transaction.numeroFacture}}</td>
+                    <td><strong>{{transaction.montant}} DT</strong></td>
+                    <td>{{transaction.methodePaiement}}</td>
+                    <td>{{formatDateTime(transaction.dateTransaction)}}</td>
+                    <td>
+                      <span class="badge" [ngClass]="getStatutClass(transaction.statut)">
+                        {{getStatutLabel(transaction.statut)}}
+                      </span>
+                    </td>
+                    <td>
+                      <small>{{transaction.referencePaiement || '-'}}</small>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de paiement -->
+<div class="modal fade" [class.show]="showPaiementModal" 
+     [style.display]="showPaiementModal ? 'block' : 'none'"
+     tabindex="-1" *ngIf="showPaiementModal">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-credit-card me-2"></i>
+          Effectuer un paiement
+        </h5>
+        <button type="button" class="btn-close" (click)="closePaiementModal()" 
+                [disabled]="loading"></button>
+      </div>
+      <div class="modal-body">
+        <!-- Informations facture -->
+        <div class="alert alert-info mb-4" *ngIf="selectedFacture">
+          <h6 class="mb-2">Détails de la facture</h6>
+          <p class="mb-1"><strong>N°:</strong> {{selectedFacture.numeroFacture}}</p>
+          <p class="mb-1"><strong>Type:</strong> {{getTypeLabel(selectedFacture.type)}}</p>
+          <p class="mb-1"><strong>Libellé:</strong> {{selectedFacture.libelle}}</p>
+          <p class="mb-0"><strong>Montant:</strong> <span class="h5">{{selectedFacture.montant}} DT</span></p>
+        </div>
+
+        <!-- Messages -->
+        <div class="alert alert-danger" *ngIf="errorMessage">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          {{errorMessage}}
+        </div>
+        <div class="alert alert-success" *ngIf="successMessage">
+          <i class="fas fa-check-circle me-2"></i>
+          {{successMessage}}
+        </div>
+
+        <!-- Formulaire de paiement -->
+        <form (ngSubmit)="effectuerPaiement()" *ngIf="!successMessage">
+          <div class="mb-3">
+            <label class="form-label">Méthode de paiement</label>
+            <select class="form-select" [(ngModel)]="paiementForm.methodePaiement" 
+                    name="methodePaiement" required [disabled]="loading">
+              <option value="CARTE_BANCAIRE">Carte bancaire</option>
+              <option value="VIREMENT">Virement bancaire</option>
+            </select>
+          </div>
+
+          <div *ngIf="paiementForm.methodePaiement === 'CARTE_BANCAIRE'">
+            <div class="mb-3">
+              <label class="form-label">Nom du titulaire</label>
+              <input type="text" class="form-control" 
+                     [(ngModel)]="paiementForm.nomTitulaire" 
+                     name="nomTitulaire" placeholder="Nom complet sur la carte"
+                     required [disabled]="loading">
+            </div>
+
+            <div class="mb-3">
+              <label class="form-label">Numéro de carte</label>
+              <input type="text" class="form-control" 
+                     [(ngModel)]="paiementForm.numeroCarte" 
+                     name="numeroCarte" placeholder="1234 5678 9012 3456"
+                     maxlength="19" required [disabled]="loading">
+            </div>
+
+            <div class="row">
+              <div class="col-md-6 mb-3">
+                <label class="form-label">Date d'expiration</label>
+                <input type="text" class="form-control" 
+                       [(ngModel)]="paiementForm.dateExpiration" 
+                       name="dateExpiration" placeholder="MM/AA"
+                       maxlength="5" required [disabled]="loading">
+              </div>
+              <div class="col-md-6 mb-3">
+                <label class="form-label">CVV</label>
+                <input type="text" class="form-control" 
+                       [(ngModel)]="paiementForm.cvv" 
+                       name="cvv" placeholder="123"
+                       maxlength="3" required [disabled]="loading">
+              </div>
+            </div>
+
+            <div class="alert alert-warning small">
+              <i class="fas fa-lock me-2"></i>
+              Vos informations de paiement sont sécurisées et cryptées.
+            </div>
+          </div>
+
+          <div *ngIf="paiementForm.methodePaiement === 'VIREMENT'">
+            <div class="alert alert-info">
+              <h6>Coordonnées bancaires de l'école:</h6>
+              <p class="mb-1"><strong>Banque:</strong> Banque XYZ</p>
+              <p class="mb-1"><strong>IBAN:</strong> TN59 1234 5678 9012 3456 7890</p>
+              <p class="mb-0"><strong>Référence:</strong> {{selectedFacture?.numeroFacture}}</p>
+            </div>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer" *ngIf="!successMessage">
+        <button type="button" class="btn btn-secondary" 
+                (click)="closePaiementModal()" [disabled]="loading">
+          Annuler
+        </button>
+        <button type="button" class="btn btn-primary" 
+                (click)="effectuerPaiement()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i class="fas fa-check me-2" *ngIf="!loading"></i>
+          {{loading ? 'Traitement...' : 'Confirmer le paiement'}}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showPaiementModal" 
+     *ngIf="showPaiementModal"></div>

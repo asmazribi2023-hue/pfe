@@ -1,0 +1,132 @@
+<nav class="top-nav">
+  <div class="nav-inner">
+    <a routerLink="/home" class="nav-logo">
+      📚 <span>EduSchool</span>
+    </a>
+    <div class="nav-links">
+      <a routerLink="/home"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Accueil</a>
+      <a routerLink="/about"       routerLinkActive="active">À propos</a>
+      <a routerLink="/page-classe" routerLinkActive="active">Classes</a>
+      <a routerLink="/contact" routerLinkActive="active">Contact</a>
+    </div>
+    <button class="btn-login" (click)="goToLogin()">Connexion →</button>
+  </div>
+</nav>
+<div class="hero-banner">
+  <img src="assets/img/img_13.png" alt="contact" class="hero-img">
+  <div class="hero-overlay">
+    <h1>Contactez-Nous</h1>
+    <p>Nous sommes disponibles pour vous informer et vous accompagner dans la scolarité de vos enfants.
+    </p>
+  </div>
+</div>
+<section class="contact-section" id="contact-section">
+  <div class="section-header">
+    <h2>Contactez-Nous</h2>
+
+  </div>
+  <div class="contact-box">
+
+    <!-- Infos + Formulaire -->
+    <div class="contact-left">
+      <div class="contact-info-cards">
+        <div class="contact-info-card">
+          <div class="contact-icon">📍</div>
+          <div>
+            <h5>Adresse</h5>
+            <p>Sidi Henri, Tunis, Tunisie</p>
+          </div>
+        </div>
+        <div class="contact-info-card">
+          <div class="contact-icon">📞</div>
+          <div>
+            <h5>Téléphone</h5>
+            <p>+216 71 234 567</p>
+          </div>
+        </div>
+        <div class="contact-info-card">
+          <div class="contact-icon">✉️</div>
+          <div>
+            <h5>Email</h5>
+            <p>contact@ecoleprimaire.tn</p>
+          </div>
+        </div>
+        <div class="contact-info-card">
+          <div class="contact-icon">🕐</div>
+          <div>
+            <h5>Horaires</h5>
+            <p>Lun – Ven : 8h00 – 17h00</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="contact-form">
+        <h4>Envoyez-nous un message</h4>
+
+        <div class="contact-alert success" *ngIf="contactSuccess">{{ contactSuccess }}</div>
+        <div class="contact-alert error"   *ngIf="contactError">{{ contactError }}</div>
+
+        <div class="form-row">
+          <input class="appt-input" type="text"  placeholder="Votre nom *"
+                 [(ngModel)]="contactNom">
+          <input class="appt-input" type="email" placeholder="Votre email *"
+                 [(ngModel)]="contactEmail">
+        </div>          <input class="appt-input" type="text" placeholder="Sujet"
+                               [(ngModel)]="contactSujet">
+        <textarea class="appt-input" rows="4" placeholder="Votre message *"
+                  [(ngModel)]="contactMessage"></textarea>
+        <button class="btn-orange" (click)="sendContact()" [disabled]="contactSending">
+          <span *ngIf="contactSending">⏳ Envoi en cours...</span>
+          <span *ngIf="!contactSending">Envoyer le message →</span>
+        </button>
+      </div>
+    </div>
+    <div class="contact-map">
+      <iframe
+        src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3193.0!2d10.1815!3d36.8065!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd337f5e7ef543%3A0xd671924e714a0275!2sSidi%20Bou%20Said%2C%20Tunisia!5e0!3m2!1sen!2stn!4v1620000000000!5m2!1sen!2stn"
+        width="100%"
+        height="100%"
+        style="border:0; border-radius: 0 20px 20px 0;"
+        allowfullscreen=""
+        loading="lazy"
+        referrerpolicy="no-referrer-when-downgrade"
+        title="Localisation de l'école">
+      </iframe>
+    </div>
+
+  </div>
+</section>
+<footer class="home-footer">
+  <div class="footer-grid">
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <p>📍 Sidi Henri, Tunis</p>
+      <p>📞 +216 71 234 567</p>
+      <p>✉️ contact@ecoleprimaire.tn</p>
+    </div>
+    <div class="footer-col">
+      <h4>Liens rapides</h4>
+      <a routerLink="/home">Accueil</a>
+      <a routerLink="/about">À propos</a>
+      <a routerLink="/page-classe">Classes</a>
+      <a (click)="goToLogin()">Connexion</a>
+    </div>
+    <div class="footer-col">
+      <h4>Galerie</h4>
+      <div class="footer-gallery">
+        <img *ngFor="let c of classes" [src]="c.img" [alt]="c.nom">
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Newsletter</h4>
+      <p>Restez informé des actualités de l'école.</p>
+      <div class="newsletter">
+        <input type="email" placeholder="Votre email" [(ngModel)]="newsletterEmail">
+        <button class="btn-orange sm" (click)="goToContactWithEmail(newsletterEmail)">S'inscrire</button>
+      </div>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 École Primaire. Tous droits réservés.</span>
+  </div>
+</footer>

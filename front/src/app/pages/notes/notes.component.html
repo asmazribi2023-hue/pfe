@@ -1,0 +1,210 @@
+<div class="container mt-4">
+  <h3>Gestion des Notes</h3>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Step 1 & 2: Select Classe + Matière -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-4">
+      <label class="form-label">Classe</label>
+      <select class="form-select" [(ngModel)]="selectedClasseId" (ngModelChange)="onClasseChange()">
+        <option [ngValue]="null">-- Choisir une classe --</option>
+        <option *ngFor="let c of selectableClasses" [ngValue]="c.id">{{ c.nom }} ({{ c.eleveCount || 0 }} élèves)</option>
+      </select>
+    </div>
+    <div class="col-md-4">
+      <label class="form-label">Matière</label>
+      <select class="form-select" [(ngModel)]="selectedMatiereId" (ngModelChange)="loadNotes()">
+        <option [ngValue]="null">-- Choisir une matière --</option>
+        <option *ngFor="let m of matieres" [ngValue]="m.id">{{ m.nom }}</option>
+      </select>
+    </div>
+    <div class="col-md-4 d-flex align-items-end">
+      <button class="btn btn-primary" (click)="openAdd()"
+              *ngIf="authService.isAdmin() || authService.isEnseignant()"
+              [disabled]="!selectedClasseId || !selectedMatiereId">
+        ➕
+      </button>
+    </div>
+  </div>
+
+  <!-- Notes table -->
+  <div class="table-responsive" *ngIf="selectedClasseId && selectedMatiereId">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+      <tr>
+        <th>Élève</th><th>Type</th><th>Valeur/20</th>
+        <th>Coefficient</th><th>Date</th><th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let n of notes">
+        <td>{{ n.eleve?.nom }} {{ n.eleve?.prenom }}</td>
+        <td><span class="badge bg-secondary">{{ n.type }}</span></td>
+        <td><strong>{{ n.valeur }}</strong></td>
+        <td>{{ n.coefficient }}</td>
+        <td>{{ n.date }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-info me-1"
+                  (click)="downloadBulletin(n.eleve?.id)" title="Bulletin PDF">📄</button>
+          <button class="btn btn-sm btn-outline-primary me-1" *ngIf="canManageNote(n)" (click)="openEdit(n)">✏️</button>
+          <button class="btn btn-sm btn-outline-danger" *ngIf="canManageNote(n)" (click)="confirmDelete(n.id)">🗑</button>
+          <span class="text-muted small" *ngIf="!canManageNote(n)">Lecture seule</span>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && notes.length === 0">
+        <td colspan="6" class="text-center text-muted py-4">Aucun résultat</td>
+      </tr>
+      <tr *ngIf="loading">
+        <td colspan="6" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div *ngIf="!selectedClasseId || !selectedMatiereId" class="alert alert-info">
+    Sélectionnez une classe et une matière pour afficher les notes.
+  </div>
+  <div *ngIf="classes.length > 0 && classesWithEleves.length === 0" class="alert alert-warning">
+    Aucune classe avec élèves n'est disponible. Affectez d'abord les élèves à une classe.
+  </div>
+</div>
+
+<!-- Modal Ajouter / Modifier Note -->
+<div class="modal fade" id="noteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title"
+            style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} une note
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+
+        <div class="note-form-grid">
+
+          <!-- Élève (pleine largeur) -->
+          <div class="note-field note-field-full">
+            <label>Élève <span class="text-danger">*</span></label>
+            <select class="form-select form-select-sm" [(ngModel)]="currentNote.eleveId">
+              <option [ngValue]="null">— Choisir un élève —</option>
+              <option *ngFor="let e of eleves" [ngValue]="e.id">
+                {{ e.nom }} {{ e.prenom }}
+              </option>
+            </select>
+            <div class="note-hint" *ngIf="loadingEleves">
+              <span class="spinner-border spinner-border-sm me-1"></span>Chargement...
+            </div>
+            <div class="note-hint text-danger" *ngIf="elevesLoadError">{{ elevesLoadError }}</div>
+            <div class="note-hint text-warning"
+                 *ngIf="!loadingEleves && selectedClasseId && eleves.length === 0 && !elevesLoadError">
+              ⚠️ Aucun élève dans cette classe.
+            </div>
+          </div>
+
+          <!-- Type -->
+          <div class="note-field">
+            <label>Type</label>
+            <select class="form-select form-select-sm" [(ngModel)]="currentNote.type">
+              <option *ngFor="let t of types" [value]="t">{{ t }}</option>
+            </select>
+          </div>
+
+          <!-- Date -->
+          <div class="note-field">
+            <label>Date</label>
+            <input type="date" class="form-control form-control-sm"
+                   [(ngModel)]="currentNote.date">
+          </div>
+
+          <!-- Valeur -->
+          <div class="note-field">
+            <label>Note (0 – 20) <span class="text-danger">*</span></label>
+            <input type="number" class="form-control form-control-sm"
+                   [(ngModel)]="currentNote.valeur"
+                   min="0" max="20" step="0.5"
+                   placeholder="Ex: 14.5">
+          </div>
+
+          <!-- Coefficient -->
+          <div class="note-field">
+            <label>Coefficient <span class="text-danger">*</span></label>
+            <input type="number" class="form-control form-control-sm"
+                   [(ngModel)]="currentNote.coefficient"
+                   min="0.5" step="0.5"
+                   placeholder="Ex: 2">
+          </div>
+
+        </div>
+      </div>
+
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary" (click)="save()"
+                [disabled]="isSaveDisabled()"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editingId ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal Confirmation Suppression ===== -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <div class="modal-content" style="border-radius: 16px; border: none; text-align: center; padding: 36px 28px;">
+
+      <!-- Icône cercle orange -->
+      <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+        <div style="
+          width: 76px; height: 76px; border-radius: 50%;
+          border: 3px solid #F0820F;
+          display: flex; align-items: center; justify-content: center;">
+          <span style="font-size: 38px; color: #F0820F; font-weight: 800; line-height: 1;">!</span>
+        </div>
+      </div>
+
+      <!-- Titre -->
+      <h4 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 10px;">
+        Confirmation
+      </h4>
+
+      <!-- Message -->
+      <p style="color: #666; font-size: 15px; margin-bottom: 28px;">
+        Supprimer cette note ?
+      </p>
+
+      <!-- Boutons -->
+      <div style="display: flex; justify-content: center; gap: 14px;">
+        <button class="btn"
+                (click)="executeDelete()"
+                style="
+                  background: #6c63ff; color: white; border: none;
+                  border-radius: 8px; padding: 10px 36px;
+                  font-size: 15px; font-weight: 600; min-width: 100px;">
+          Oui
+        </button>
+        <button class="btn"
+                (click)="cancelDelete()"
+                style="
+                  background: #6c757d; color: white; border: none;
+                  border-radius: 8px; padding: 10px 36px;
+                  font-size: 15px; font-weight: 600; min-width: 100px;">
+          Annuler
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

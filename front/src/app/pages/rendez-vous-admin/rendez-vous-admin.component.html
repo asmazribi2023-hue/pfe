@@ -1,0 +1,162 @@
+<div class="rdv-admin-page">
+
+  <!-- ── Header ── -->
+  <div class="rdv-header">
+    <div>
+      <h3>📆 Rendez-vous</h3>
+      <small>Gérez les demandes de rendez-vous</small>
+    </div>
+    <div class="rdv-badge-count" *ngIf="countAttente > 0">
+      {{ countAttente }} en attente
+    </div>
+  </div>
+
+  <!-- ── Filtres statut ── -->
+  <div class="rdv-filters">
+    <button class="filter-btn" [class.active]="filterStatut === 'TOUS'"
+            (click)="filterStatut = 'TOUS'">
+      Tous ({{ rendezVous.length }})
+    </button>
+    <button class="filter-btn filter-attente" [class.active]="filterStatut === 'EN_ATTENTE'"
+            (click)="filterStatut = 'EN_ATTENTE'">
+      ⏳ En attente ({{ countByStatut('EN_ATTENTE') }})
+    </button>
+    <button class="filter-btn filter-confirme" [class.active]="filterStatut === 'CONFIRME'"
+            (click)="filterStatut = 'CONFIRME'">
+      ✅ Confirmés ({{ countByStatut('CONFIRME') }})
+    </button>
+    <button class="filter-btn filter-refuse" [class.active]="filterStatut === 'REFUSE'"
+            (click)="filterStatut = 'REFUSE'">
+      ❌ Refusés ({{ countByStatut('REFUSE') }})
+    </button>
+  </div>
+
+  <!-- ── Chargement ── -->
+  <div *ngIf="loading" class="rdv-loading">
+    <div class="spinner-border" style="color:#F0820F"></div>
+    <span>Chargement...</span>
+  </div>
+
+  <!-- ── Liste ── -->
+  <div class="rdv-list" *ngIf="!loading">
+
+    <div *ngIf="filtered.length === 0" class="rdv-empty">
+      <div>📭</div>
+      <p>Aucun rendez-vous {{ filterStatut !== 'TOUS' ? 'dans cette catégorie' : '' }}</p>
+    </div>
+
+    <div class="rdv-card" *ngFor="let rv of filtered"
+         [ngClass]="'rdv-card-' + rv.statut.toLowerCase()">
+
+      <div class="rdv-stripe"></div>
+
+      <div class="rdv-card-body">
+
+        <!-- Ligne principale -->
+        <div class="rdv-card-main">
+
+          <!-- Parent -->
+          <div class="rdv-person">
+            <div class="rdv-avatar rdv-avatar-parent">
+              {{ (rv.parent?.nom || '?')[0] }}{{ (rv.parent?.prenom || '')[0] }}
+            </div>
+            <div>
+              <div class="rdv-person-name">{{ rv.parent?.nom }} {{ rv.parent?.prenom }}</div>
+              <div class="rdv-person-role">Parent</div>
+            </div>
+          </div>
+
+          <div class="rdv-arrow">→</div>
+
+          <!-- Enseignant -->
+          <div class="rdv-person">
+            <div class="rdv-avatar rdv-avatar-ens">
+              {{ (rv.enseignant?.nom || '?')[0] }}{{ (rv.enseignant?.prenom || '')[0] }}
+            </div>
+            <div>
+              <div class="rdv-person-name">{{ rv.enseignant?.nom }} {{ rv.enseignant?.prenom }}</div>
+              <div class="rdv-person-role">Enseignant</div>
+            </div>
+          </div>
+
+          <!-- Date + heure -->
+          <div class="rdv-datetime">
+            <div class="rdv-date">📅 {{ rv.date | date:'dd/MM/yyyy' }}</div>
+            <div class="rdv-heure">🕐 {{ rv.heure }}</div>
+          </div>
+
+          <!-- Statut -->
+          <span class="rdv-badge" [ngClass]="statutClass(rv.statut)">
+            {{ statutLabel(rv.statut) }}
+          </span>
+
+        </div>
+
+        <!-- Actions -->
+        <div class="rdv-card-actions">
+
+          <!-- Confirmer / Refuser si EN_ATTENTE -->
+          <ng-container *ngIf="rv.statut === 'EN_ATTENTE'">
+            <button class="btn-confirmer" (click)="updateStatus(rv, 'CONFIRME')">
+              ✅ Confirmer
+            </button>
+            <button class="btn-refuser" (click)="updateStatus(rv, 'REFUSE')">
+              ❌ Refuser
+            </button>
+          </ng-container>
+
+          <!-- Modifier date/heure (tous statuts) -->
+          <button class="btn-edit" (click)="openEdit(rv)">
+            ✏️ Modifier
+          </button>
+
+          <!-- Supprimer -->
+          <button class="btn-delete" (click)="deleteRv(rv)">
+            🗑 Supprimer
+          </button>
+
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Modal modifier date/heure ── -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEdit()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-head">
+      <h4>✏️ Modifier le rendez-vous</h4>
+      <button class="modal-close" (click)="closeEdit()">✕</button>
+    </div>
+
+    <div class="rdv-edit-info" *ngIf="editingRv">
+      <strong>{{ editingRv.parent?.nom }} {{ editingRv.parent?.prenom }}</strong>
+      → {{ editingRv.enseignant?.nom }} {{ editingRv.enseignant?.prenom }}
+    </div>
+
+    <div class="alert-error" *ngIf="editError">❌ {{ editError }}</div>
+
+    <div class="field-group">
+      <label>Nouvelle date</label>
+      <input type="date" class="form-control"
+             [(ngModel)]="editForm.date"
+             [min]="minDate">
+    </div>
+
+    <div class="field-group">
+      <label>Nouvelle heure</label>
+      <input type="time" class="form-control" [(ngModel)]="editForm.heure">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="closeEdit()">Annuler</button>
+      <button class="btn-primary" (click)="saveEdit()" [disabled]="editSaving">
+        <span *ngIf="editSaving" class="spinner-border spinner-border-sm me-1"></span>
+        {{ editSaving ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,179 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Classes</h3>
+    <button class="btn btn-primary" (click)="openAdd()">➕</button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage && !saving">{{ errorMessage }}</div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+      <tr>
+        <th>Nom</th>
+        <th>Année scolaire</th>
+        <th>Nb élèves</th>
+        <th>Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let c of classes">
+        <td>{{ c.nom }}</td>
+        <td>{{ c.anneeScalaire }}</td>
+        <td>{{ c.eleveCount }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1"
+                  (click)="openEdit(c)" title="Modifier">✏️</button>
+          <button class="btn btn-sm btn-outline-warning me-1"
+                  (click)="openManageEleves(c)" title="Gérer les élèves">👥</button>
+          <button class="btn btn-sm btn-outline-danger"
+                  (click)="confirmDelete(c.id)" title="Supprimer">🗑</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && classes.length === 0">
+        <td colspan="4" class="text-center text-muted py-4">Aucun résultat</td>
+      </tr>
+      <tr *ngIf="loading">
+        <td colspan="4" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL AJOUTER / MODIFIER CLASSE
+════════════════════════════════════════ -->
+<div class="modal fade" id="classeModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header"
+           style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title"
+            style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editing ? '✏️ Modifier' : '➕ Ajouter' }} une classe
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">
+          ❌ {{ errorMessage }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Nom <span class="text-danger">*</span></label>
+          <input class="form-control form-control-sm" [(ngModel)]="currentClasse.nom">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Année scolaire</label>
+          <input class="form-control form-control-sm"
+                 [(ngModel)]="currentClasse.anneeScalaire"
+                 placeholder="ex: 2024-2025">
+        </div>
+      </div>
+      <div class="modal-footer"
+           style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary"
+                (click)="saveClasse()" [disabled]="saving"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editing ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     MODAL GESTION ÉLÈVES
+════════════════════════════════════════ -->
+<div class="modal fade" id="classeElevesModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          👥 Gestion des élèves — {{ selectedClasseForEleves?.nom }}
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger"
+             *ngIf="errorMessage && !assigningEleve">{{ errorMessage }}</div>
+
+        <div class="row g-2 mb-3">
+          <div class="col-md-9">
+            <label class="form-label fw-bold">Affecter un élève</label>
+            <select class="form-select" [(ngModel)]="selectedEleveId">
+              <option [ngValue]="null">-- Sélectionner un élève --</option>
+              <option *ngFor="let e of elevesDisponibles" [ngValue]="e.id">
+                {{ e.nom }} {{ e.prenom }} | ID: {{ e.id }} |
+                Classe actuelle: {{ e.classe?.nom || 'Aucune' }}
+              </option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex align-items-end">
+            <button class="btn btn-success w-100"
+                    (click)="addEleveToClasse()"
+                    [disabled]="!selectedEleveId || assigningEleve">
+              <span *ngIf="assigningEleve"
+                    class="spinner-border spinner-border-sm me-1"></span>
+              {{ assigningEleve ? 'Affectation...' : 'Ajouter' }}
+            </button>
+          </div>
+        </div>
+
+        <h6>Élèves de la classe ({{ elevesDeClasse.length }})</h6>
+        <div *ngIf="loadingElevesGestion" class="text-muted">Chargement...</div>
+
+        <div class="table-responsive" *ngIf="!loadingElevesGestion">
+          <table class="table table-sm table-bordered align-middle">
+            <thead class="table-light">
+            <tr>
+              <th>Élève</th>
+              <th>Matricule</th>
+              <th>Actions</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let e of elevesDeClasse">
+              <td>{{ e.nom }} {{ e.prenom }}</td>
+              <td>{{ e.matricule || '—' }}</td>
+              <td>
+                <button class="btn btn-sm btn-outline-danger"
+                        (click)="removeEleveFromClasse(e)">Retirer</button>
+              </td>
+            </tr>
+            <tr *ngIf="elevesDeClasse.length === 0">
+              <td colspan="3" class="text-center text-muted py-3">
+                Aucun élève affecté à cette classe.
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Fermer</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════
+     CONFIRMATION DIALOG PERSONNALISÉ
+════════════════════════════════════════ -->
+<div class="confirm-overlay" *ngIf="showConfirm" (click)="cancelConfirm()">
+  <div class="confirm-box" (click)="$event.stopPropagation()">
+    <div class="confirm-icon">!</div>
+    <h4 class="confirm-title">Confirmation</h4>
+    <p class="confirm-msg">{{ confirmMessage }}</p>
+    <div class="confirm-actions">
+      <button class="confirm-btn-oui" (click)="doConfirm()">Oui</button>
+      <button class="confirm-btn-non" (click)="cancelConfirm()">Annuler</button>
+    </div>
+  </div>
+</div>

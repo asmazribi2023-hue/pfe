@@ -1,0 +1,270 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Enseignants</h3>
+    <button class="btn btn-primary" (click)="openAddModal()">➕</button>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success alert-dismissible" *ngIf="successMessage">
+    {{ successMessage }}
+  </div>
+  <div class="alert alert-danger alert-dismissible" *ngIf="errorMessage && !saving">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Search -->
+  <div class="mb-3">
+    <input type="text" class="form-control" placeholder="Rechercher par nom, prénom ou email..."
+           [(ngModel)]="searchTerm" (ngModelChange)="onSearch($event)">
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Email</th>
+          <th>Matricule</th>
+          <th>Spécialité</th>
+          <th>Classes</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of enseignants">
+          <td>{{ e.nom }}</td>
+          <td>{{ e.prenom }}</td>
+          <td>{{ e.email }}</td>
+          <td>{{ e.matricule }}</td>
+          <td>{{ e.specialite }}</td>
+          <td>
+            <span class="badge bg-light text-dark border">{{ getTeacherClassCount(e.id) }}</span>
+            <small class="text-muted d-block" *ngIf="getTeacherClassCount(e.id) > 0">{{ getTeacherClassNames(e.id) }}</small>
+          </td>          <td>
+            <span class="badge"
+                  [class.bg-success]="e.active"
+                  [class.bg-secondary]="!e.active"
+                  style="cursor:pointer"
+                  (click)="toggleStatus(e)"
+                  title="Cliquer pour changer le statut">
+              {{ e.active ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditModal(e)" title="Modifier">✏️</button>
+            <button class="btn btn-sm btn-outline-warning me-1" (click)="openAffecterClasseModal(e)" title="Affecter une classe">🏫</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(e.id)" title="Supprimer">🗑</button>
+          </td>
+        </tr>
+        <tr *ngIf="!loading && enseignants.length === 0">
+          <td colspan="8" class="text-center text-muted py-4">Aucun résultat</td>
+        </tr>
+        <tr *ngIf="loading">
+          <td colspan="8" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajouter / Modifier Enseignant -->
+<div class="modal fade" id="enseignantModal" tabindex="-1" aria-labelledby="enseignantModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title" id="enseignantModalLabel"
+            style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} un enseignant
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+
+        <form [formGroup]="form">
+          <!-- Grille 2 colonnes -->
+          <div class="ens-form-grid">
+
+            <!-- Nom -->
+            <div class="ens-field">
+              <label>Nom <span class="text-danger">*</span></label>
+              <input class="form-control form-control-sm" formControlName="nom"
+                     placeholder="Nom"
+                     [class.is-invalid]="form.get('nom')?.invalid && form.get('nom')?.touched">
+              <div class="invalid-feedback">Obligatoire</div>
+            </div>
+
+            <!-- Prénom -->
+            <div class="ens-field">
+              <label>Prénom <span class="text-danger">*</span></label>
+              <input class="form-control form-control-sm" formControlName="prenom"
+                     placeholder="Prénom"
+                     [class.is-invalid]="form.get('prenom')?.invalid && form.get('prenom')?.touched">
+              <div class="invalid-feedback">Obligatoire</div>
+            </div>
+
+            <!-- Email (pleine largeur) -->
+            <div class="ens-field ens-field-full">
+              <label>Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control form-control-sm" formControlName="email"
+                     placeholder="email@exemple.com"
+                     [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched">
+              <div class="invalid-feedback">Email invalide</div>
+            </div>
+
+            <!-- Téléphone -->
+            <div class="ens-field">
+              <label>Téléphone</label>
+              <input class="form-control form-control-sm" formControlName="telephone"
+                     placeholder="+216 XX XXX XXX">
+            </div>
+
+            <!-- Mot de passe (création seulement) -->
+            <div class="ens-field" *ngIf="!editingId">
+              <label>Mot de passe <span class="text-danger">*</span></label>
+              <input type="password" class="form-control form-control-sm" formControlName="motDePasse"
+                     placeholder="Min. 8 caractères"
+                     [class.is-invalid]="form.get('motDePasse')?.invalid && form.get('motDePasse')?.touched">
+              <div class="invalid-feedback">Minimum 8 caractères</div>
+            </div>
+
+            <!-- Spécialité (liste déroulante) -->
+            <div class="ens-field" [class.ens-field-full]="!editingId ? false : false">
+              <label>Spécialité / Matière</label>
+              <select class="form-select form-select-sm" formControlName="specialite">
+                <option value="">-- Sélectionner une matière --</option>
+                <option *ngFor="let m of matieres" [value]="m.nom">{{ m.nom }}</option>
+              </select>
+            </div>
+
+            <!-- Matricule -->
+            <div class="ens-field">
+              <label>Matricule</label>
+              <input class="form-control form-control-sm" formControlName="matricule"
+                     placeholder="Ex: ENS-001">
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary" (click)="onSubmit()"
+                [disabled]="saving || form.invalid"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editingId ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- Modal Affecter Classe — sélection multiple -->
+<div class="modal fade" id="affecterClasseModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE;">
+        <div>
+          <h5 class="modal-title" style="color:#3D2800; font-weight:700;">
+            🏫 Affecter des classes
+          </h5>
+          <small style="color:#B08060;">
+            {{ selectedTeacherForClasse?.nom }} {{ selectedTeacherForClasse?.prenom }}
+          </small>
+        </div>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+
+      <div class="modal-body" style="padding:20px 24px;">
+
+        <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+        <!-- Compteur + boutons tout sélectionner -->
+        <div class="d-flex align-items-center justify-content-between mb-3">
+          <span style="font-size:13px; color:#7A5535; font-weight:600;">
+            {{ selectedClasseIds.length }} classe{{ selectedClasseIds.length > 1 ? 's' : '' }} sélectionnée{{ selectedClasseIds.length > 1 ? 's' : '' }}
+          </span>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm"
+                    style="border:1.5px solid #EDD9BE; background:#FFF8F0; color:#7A5535; font-size:12px;"
+                    (click)="selectAllClasses()">
+              ✅ Tout sélectionner
+            </button>
+            <button class="btn btn-sm"
+                    style="border:1.5px solid #EDD9BE; background:#FFF8F0; color:#7A5535; font-size:12px;"
+                    (click)="deselectAllClasses()">
+              ✕ Tout désélectionner
+            </button>
+          </div>
+        </div>
+
+        <!-- Liste des classes avec checkboxes -->
+        <div class="classes-checklist">
+          <div *ngFor="let c of classes"
+               class="classe-item"
+               [class.classe-item-selected]="isClasseSelected(c.id)"
+               (click)="toggleClasseSelection(c.id)">
+
+            <!-- Checkbox visuelle -->
+            <div class="classe-checkbox">
+              <div class="checkbox-box" [class.checked]="isClasseSelected(c.id)">
+                <span *ngIf="isClasseSelected(c.id)">✓</span>
+              </div>
+            </div>
+
+            <!-- Infos classe -->
+            <div class="classe-info">
+              <div class="classe-nom">{{ c.nom }}</div>
+              <div class="classe-meta">
+                <span *ngIf="c.eleveCount !== undefined"> · {{ c.eleveCount }} élève{{ c.eleveCount > 1 ? 's' : '' }}</span>
+                <span *ngIf="c.enseignants?.length > 0 && !isClasseSelected(c.id)"
+                      class="badge-autre-ens">
+                  {{ c.enseignants?.length }} enseignant(s)
+                </span>
+                <span *ngIf="isClasseSelected(c.id)"
+                      class="badge-deja-affecte">
+                  ✓ Sélectionnée
+                </span>
+              </div>
+            </div>
+
+          </div>
+
+          <div *ngIf="classes.length === 0" class="text-center text-muted py-3">
+            Aucune classe disponible
+          </div>
+        </div>
+
+      </div>
+
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE;">
+        <button class="btn btn-secondary" data-bs-dismiss="modal">Annuler</button>
+        <button class="btn btn-success"
+                (click)="confirmerAffectationClasse()"
+                [disabled]="assigningClasse"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="assigningClasse" class="spinner-border spinner-border-sm me-1"></span>
+          <ng-container *ngIf="!assigningClasse">
+            <ng-container *ngIf="selectedClasseIds.length === 0">✕ Retirer toutes les classes</ng-container>
+            <ng-container *ngIf="selectedClasseIds.length > 0">✅ Confirmer ({{ selectedClasseIds.length }})</ng-container>
+          </ng-container>
+          <ng-container *ngIf="assigningClasse">Affectation...</ng-container>
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

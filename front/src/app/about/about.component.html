@@ -1,0 +1,168 @@
+<div class="about-page">
+
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a routerLink="/home" class="nav-logo">
+        📚 <span>EduSchool</span>
+      </a>
+      <div class="nav-links">
+        <a routerLink="/home"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Accueil</a>
+        <a routerLink="/about"       routerLinkActive="active">À propos</a>
+        <a routerLink="/page-classe" routerLinkActive="active">Classes</a>
+        <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      </div>
+      <button class="btn-login" (click)="goToLogin()">Connexion →</button>
+    </div>
+  </nav>
+
+  <div class="hero-banner">
+    <img src="assets/img/about-1.jpg" alt="À propos" class="hero-img">
+    <div class="hero-overlay">
+      <h1>À Propos de Notre École</h1>
+      <p>Un environnement bienveillant pour l'épanouissement de chaque enfant</p>
+  </div>
+  </div>
+
+  <section class="section about-section">
+    <div class="about-text">
+      <h2>En savoir plus sur notre école et nos activités</h2>
+      <p>Notre école primaire offre un cadre bienveillant et stimulant où chaque enfant peut développer ses talents. Nous croyons en une éducation équilibrée alliant apprentissage académique et épanouissement personnel.</p>
+      <p>Nos enseignants qualifiés et passionnés accompagnent chaque élève dans son parcours scolaire avec dévouement et professionnalisme, en adaptant leur pédagogie aux besoins de chacun.</p>
+      <div class="about-actions">
+        <button class="btn-orange" (click)="goToLogin()">Connexion</button>
+        <div class="founder">
+          <img src="assets/img/user.jpg" alt="Directeur" class="founder-img">
+          <div>
+            <strong>Mohamed Zribi</strong>
+            <span>Directeur</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-imgs">
+      <div class="about-img-top">
+        <img src="assets/img/about-1.jpg" alt="École">
+      </div>
+      <div class="about-img-row">
+        <img src="assets/img/about-2.jpg" alt="Élèves">
+        <img src="assets/img/about-3.jpg" alt="Classe">
+      </div>
+    </div>
+  </section>
+
+  <section class="stats-section">
+    <div class="stats-grid">
+      <div class="stat-item">
+        <div class="stat-num">500+</div>
+        <div class="stat-label">Élèves</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">30+</div>
+        <div class="stat-label">Enseignants</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">15+</div>
+        <div class="stat-label">Classes</div>
+      </div>
+      <div class="stat-item">
+        <div class="stat-num">20+</div>
+        <div class="stat-label">Années d'expérience</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="cta-section">
+    <div class="cta-box">
+      <div class="cta-img">
+        <img src="assets/img/call-to-action.jpg" alt="Rejoindre l'équipe">
+      </div>
+      <div class="cta-text">
+        <h2>Rejoignez Notre Équipe</h2>
+        <p>Vous êtes passionné(e) par l'éducation et souhaitez contribuer à l'avenir de nos enfants ? Rejoignez notre équipe d'enseignants dévoués et faites la différence.</p>
+        <button class="btn-orange" (click)="goToLogin()">Commencer maintenant →</button>
+      </div>
+    </div>
+  </section>
+
+  <section class="classes-section">
+    <div class="section-header">
+      <h2>Nos Classes</h2>
+      <p>Découvrez nos différentes classes et activités proposées pour l'épanouissement de votre enfant.</p>
+    </div>
+    <div class="classes-grid">
+      <div class="class-card" *ngFor="let c of classes">
+        <div class="class-img-wrap">
+          <img [src]="c.img" [alt]="c.nom">
+        </div>
+        <div class="class-body">
+          <h3>{{ c.nom }}</h3>
+          <div class="class-meta">
+            <div class="meta-item primary">
+              <span class="meta-label">Âge</span>
+              <span>{{ c.age }}</span>
+            </div>
+            <div class="meta-item success">
+              <span class="meta-label">Horaire</span>
+              <span>{{ c.heure }}</span>
+            </div>
+            <div class="meta-item warning">
+              <span class="meta-label">Capacité</span>
+              <span>{{ c.places }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="teachers-section">
+    <div class="section-header">
+      <h2>Nos Enseignants</h2>
+      <p>Une équipe de professionnels dévoués au service de l'éducation de vos enfants.</p>
+    </div>
+    <div class="teachers-grid">
+      <div class="teacher-card" *ngFor="let t of teachers">
+        <img [src]="t.img" [alt]="t.nom" class="teacher-img">
+        <div class="teacher-info">
+          <h3>{{ t.nom }}</h3>
+          <p>{{ t.role }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer class="home-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📍 Sidi Henri, Tunis</p>
+        <p>📞 +216 71 234 567</p>
+        <p>✉️ contact@ecoleprimaire.tn</p>
+      </div>
+      <div class="footer-col">
+        <h4>Liens rapides</h4>
+        <a routerLink="/home">Accueil</a>
+        <a routerLink="/about">À propos</a>
+        <a (click)="goToLogin()">Connexion</a>
+      </div>
+      <div class="footer-col">
+        <h4>Galerie</h4>
+        <div class="footer-gallery">
+          <img *ngFor="let c of classes" [src]="c.img" [alt]="c.nom">
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p>Restez informé des actualités de l'école.</p>
+        <div class="newsletter">
+          <input type="email" placeholder="Votre email" [(ngModel)]="newsletterEmail">
+          <button class="btn-orange" (click)="goToContactWithEmail(newsletterEmail)">S'inscrire</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 École Primaire. Tous droits réservés.</span>
+    </div>
+  </footer>
+
+</div>

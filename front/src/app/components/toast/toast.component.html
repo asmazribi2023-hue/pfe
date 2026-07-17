@@ -1,0 +1,8 @@
+<div class="toast-stack">
+  <div class="toast-item"
+       *ngFor="let t of (toastService.toasts$ | async)"
+       [ngClass]="t.type">
+    <span>{{ t.message }}</span>
+    <button type="button" class="close-btn" (click)="toastService.remove(t.id)">x</button>
+  </div>
+</div>

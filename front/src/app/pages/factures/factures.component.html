@@ -1,0 +1,200 @@
+<div class="container-fluid py-4">
+  <div class="row">
+    <div class="col-12">
+      <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>
+          <i class="fas fa-file-invoice me-2"></i>
+          Gestion des factures
+        </h2>
+        <button class="btn btn-primary" (click)="openCreateModal()">
+          <i class="fas fa-plus me-2"></i>
+          Créer une facture
+        </button>
+      </div>
+
+      <div class="card shadow-sm">
+        <div class="card-body">
+          <div *ngIf="loadingFactures" class="text-center py-5">
+            <div class="spinner-border" role="status">
+              <span class="visually-hidden">Chargement...</span>
+            </div>
+          </div>
+
+          <div *ngIf="!loadingFactures && factures.length === 0" class="alert alert-info">
+            <i class="fas fa-info-circle me-2"></i>
+            Aucune facture enregistrée.
+          </div>
+
+          <div *ngIf="!loadingFactures && factures.length > 0" class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>N° Facture</th>
+                  <th>Type</th>
+                  <th>Libellé</th>
+                  <th>Élève</th>
+                  <th>Parent</th>
+                  <th>Montant</th>
+                  <th>Échéance</th>
+                  <th>Statut</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let facture of factures">
+                  <td><strong>{{facture.numeroFacture}}</strong></td>
+                  <td>{{getTypeLabel(facture.type)}}</td>
+                  <td>{{facture.libelle}}</td>
+                  <td>{{facture.eleve?.prenom}} {{facture.eleve?.nom}}</td>
+                  <td>{{facture.parent?.prenom}} {{facture.parent?.nom}}</td>
+                  <td><strong>{{facture.montant}} DT</strong></td>
+                  <td>{{formatDate(facture.dateEcheance)}}</td>
+                  <td>
+                    <span class="badge" [ngClass]="getStatutClass(facture.statut)">
+                      {{getStatutLabel(facture.statut)}}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-danger" 
+                            (click)="annulerFacture(facture.id!)"
+                            *ngIf="facture.statut === 'EN_ATTENTE'">
+                      <i class="fas fa-times"></i>
+                    </button>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal de création -->
+<div class="modal fade" [class.show]="showCreateModal" 
+     [style.display]="showCreateModal ? 'block' : 'none'"
+     tabindex="-1" *ngIf="showCreateModal">
+  <div class="modal-dialog modal-lg modal-dialog-centered">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">
+          <i class="fas fa-plus-circle me-2"></i>
+          Créer une nouvelle facture
+        </h5>
+        <button type="button" class="btn-close" (click)="closeCreateModal()" 
+                [disabled]="loading"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" *ngIf="errorMessage">
+          <i class="fas fa-exclamation-circle me-2"></i>
+          {{errorMessage}}
+        </div>
+        <div class="alert alert-success" *ngIf="successMessage">
+          <i class="fas fa-check-circle me-2"></i>
+          {{successMessage}}
+        </div>
+
+        <form (ngSubmit)="createFacture()" *ngIf="!successMessage">
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Type de facture *</label>
+              <select class="form-select" [(ngModel)]="createForm.type" 
+                      name="type" required (change)="onTypeChange()" [disabled]="loading">
+                <option value="SCOLARITE">Frais de scolarité</option>
+                <option value="INSCRIPTION">Inscription annuelle</option>
+                <option value="ACTIVITE">Activités extra-scolaires</option>
+                <option value="CANTINE">Cantine</option>
+                <option value="TRANSPORT">Transport</option>
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Montant (DT) *</label>
+              <input type="number" class="form-control" 
+                     [(ngModel)]="createForm.montant" 
+                     name="montant" step="0.01" required [disabled]="loading">
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Libellé *</label>
+            <input type="text" class="form-control" 
+                   [(ngModel)]="createForm.libelle" 
+                   name="libelle" required [disabled]="loading">
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Élève *</label>
+              <select class="form-select" [(ngModel)]="createForm.eleveId" 
+                      name="eleveId" required (change)="onEleveChange()" [disabled]="loading">
+                <option [value]="0">Sélectionner un élève</option>
+                <option *ngFor="let eleve of eleves" [value]="eleve.id">
+                  {{eleve.prenom}} {{eleve.nom}} - {{eleve.matricule}}
+                </option>
+              </select>
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Parent *</label>
+              <select class="form-select" [(ngModel)]="createForm.parentId" 
+                      name="parentId" required [disabled]="loading">
+                <option [value]="0">Sélectionner un parent</option>
+                <option *ngFor="let parent of selectedEleve?.parents || parents" 
+                        [value]="parent.id">
+                  {{parent.prenom}} {{parent.nom}}
+                </option>
+              </select>
+            </div>
+          </div>
+
+          <div class="row">
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Date d'échéance *</label>
+              <input type="date" class="form-control" 
+                     [(ngModel)]="createForm.dateEcheance" 
+                     name="dateEcheance" required [disabled]="loading">
+            </div>
+
+            <div class="col-md-6 mb-3">
+              <label class="form-label">Année scolaire *</label>
+              <input type="text" class="form-control" 
+                     [(ngModel)]="createForm.anneeScolaire" 
+                     name="anneeScolaire" required [disabled]="loading">
+            </div>
+          </div>
+
+          <div class="mb-3 form-check">
+            <input type="checkbox" class="form-check-input" 
+                   [(ngModel)]="createForm.recurrent" 
+                   name="recurrent" id="recurrent" [disabled]="loading">
+            <label class="form-check-label" for="recurrent">
+              Paiement récurrent (mensuel)
+            </label>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label">Notes</label>
+            <textarea class="form-control" [(ngModel)]="createForm.notes" 
+                      name="notes" rows="3" [disabled]="loading"></textarea>
+          </div>
+        </form>
+      </div>
+      <div class="modal-footer" *ngIf="!successMessage">
+        <button type="button" class="btn btn-secondary" 
+                (click)="closeCreateModal()" [disabled]="loading">
+          Annuler
+        </button>
+        <button type="button" class="btn btn-primary" 
+                (click)="createFacture()" [disabled]="loading">
+          <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+          <i class="fas fa-check me-2" *ngIf="!loading"></i>
+          {{loading ? 'Création...' : 'Créer la facture'}}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="modal-backdrop fade" [class.show]="showCreateModal" 
+     *ngIf="showCreateModal"></div>

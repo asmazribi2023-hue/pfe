@@ -1,0 +1,256 @@
+:host {
+  --accent:    #F0820F;
+  --accent-dk: #C96A00;
+  --bg:        #FDF8F2;
+  --border:    #EDD9BE;
+  --text:      #3D2800;
+  --muted:     #B08060;
+  --green:     #2E7D32;
+  --green-bg:  #E8F5E9;
+  --red:       #C62828;
+  --red-bg:    #FFEBEE;
+}
+
+.rdv-page {
+  padding: 24px;
+  background: var(--bg);
+  min-height: 100vh;
+  font-family: 'Segoe UI', sans-serif;
+}
+
+/* ── Header ── */
+.rdv-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.rdv-header-left { display: flex; align-items: center; gap: 12px; }
+.rdv-header h3   { margin: 0; font-size: 20px; font-weight: 700; color: var(--text); }
+
+.btn-back {
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 7px 14px;
+  font-size: 13px;
+  color: var(--muted);
+  cursor: pointer;
+}
+.btn-back:hover { border-color: var(--accent); color: var(--accent); }
+
+.btn-new {
+  background: var(--accent);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  padding: 9px 20px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.btn-new:hover { background: var(--accent-dk); }
+
+/* ── Empty ── */
+.rdv-empty {
+  text-align: center;
+  padding: 60px 20px;
+  color: var(--muted);
+}
+.empty-icon { font-size: 48px; margin-bottom: 12px; }
+.rdv-empty p { font-size: 15px; margin-bottom: 16px; }
+
+/* ── Cards ── */
+.rdv-list { display: flex; flex-direction: column; gap: 12px; }
+
+.rdv-card {
+  display: flex;
+  background: #fff;
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+}
+
+.rdv-stripe { width: 5px; flex-shrink: 0; }
+.rdv-card-en_attente .rdv-stripe { background: #F59E0B; }
+.rdv-card-confirme   .rdv-stripe { background: var(--green); }
+.rdv-card-refuse     .rdv-stripe { background: var(--red); }
+
+.rdv-card-body { flex: 1; padding: 16px 18px; }
+
+.rdv-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.rdv-ens { display: flex; align-items: center; gap: 10px; }
+
+.rdv-ens-avatar {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  background: #E3F2FD;
+  color: #1565C0;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 13px; font-weight: 700;
+}
+
+.rdv-ens-name { font-size: 14px; font-weight: 700; color: var(--text); }
+.rdv-ens-role { font-size: 11px; color: var(--muted); }
+
+/* Badges */
+.rdv-badge {
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 700;
+}
+.badge-attente  { background: #FEF3C7; color: #92400E; border: 1px solid #F59E0B; }
+.badge-confirme { background: var(--green-bg); color: var(--green); border: 1px solid #81C784; }
+.badge-refuse   { background: var(--red-bg); color: var(--red); border: 1px solid #EF9A9A; }
+
+/* Infos */
+.rdv-card-info {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 10px;
+}
+.rdv-info-item { font-size: 13px; color: var(--text); }
+
+/* Message refusé */
+.rdv-refused-msg {
+  background: var(--red-bg);
+  border: 1px solid #EF9A9A;
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: 12px;
+  color: var(--red);
+  margin-bottom: 10px;
+}
+
+/* Actions */
+.rdv-card-actions { display: flex; gap: 8px; }
+
+.btn-edit {
+  background: #FFF3E0;
+  color: var(--accent);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-edit:hover { background: var(--accent); color: #fff; }
+
+.btn-cancel {
+  background: var(--red-bg);
+  color: var(--red);
+  border: 1.5px solid #EF9A9A;
+  border-radius: 8px;
+  padding: 6px 14px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.btn-cancel:hover { background: var(--red); color: #fff; }
+
+/* ── Modal ── */
+.modal-overlay {
+  position: fixed; inset: 0;
+  background: rgba(0,0,0,0.45);
+  display: flex; align-items: center; justify-content: center;
+  z-index: 1000;
+  padding: 16px;
+}
+
+.modal-box {
+  background: #fff;
+  border-radius: 16px;
+  padding: 28px;
+  width: 100%;
+  max-width: 440px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+}
+
+.modal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1.5px solid #F5E8D8;
+}
+.modal-head h4 { margin: 0; font-size: 16px; font-weight: 700; color: var(--text); }
+.modal-close {
+  background: none; border: none;
+  font-size: 18px; color: var(--muted);
+  cursor: pointer; padding: 2px 6px; border-radius: 6px;
+}
+.modal-close:hover { background: #F5E8D8; }
+
+.alert-error {
+  background: var(--red-bg);
+  border: 1px solid #EF9A9A;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  color: var(--red);
+  margin-bottom: 14px;
+}
+
+.field-group { margin-bottom: 14px; }
+.field-group label {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5535;
+  margin-bottom: 5px;
+}
+.field-group .form-select,
+.field-group .form-control {
+  border: 1.5px solid var(--border) !important;
+  border-radius: 8px !important;
+  background: #FFF8F0 !important;
+  font-size: 13px;
+}
+.field-group .form-select:focus,
+.field-group .form-control:focus {
+  border-color: var(--accent) !important;
+  box-shadow: 0 0 0 3px rgba(240,130,15,0.12) !important;
+}
+
+.modal-actions {
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1.5px solid #F5E8D8;
+}
+
+.btn-secondary {
+  background: #F5F5F5; color: #666;
+  border: 1.5px solid #ddd;
+  border-radius: 8px; padding: 8px 20px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.btn-secondary:hover { background: #eee; }
+
+.btn-primary {
+  background: var(--accent); color: #fff;
+  border: none; border-radius: 8px;
+  padding: 8px 24px;
+  font-size: 13px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 6px;
+  transition: background 0.2s;
+}
+.btn-primary:hover:not(:disabled) { background: var(--accent-dk); }
+.btn-primary:disabled { background: #D9C9B0; cursor: not-allowed; }

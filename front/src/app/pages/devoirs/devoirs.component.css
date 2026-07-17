@@ -1,0 +1,172 @@
+/* ─────────────────────────────
+   PAGE DEVOIRS
+───────────────────────────── */
+
+.container {
+  animation: fadeIn .25s ease;
+}
+
+h3 {
+  color: #7A5535;
+  font-weight: 700;
+}
+
+/* TABLE */
+
+.table {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #fff;
+}
+
+.table thead {
+  background: #7A5535 !important;
+  color: white;
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+}
+
+.table tbody td {
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.table-hover tbody tr:hover {
+  background: #FFF8F0;
+}
+
+.table-bordered>:not(caption)>*>* {
+  border-color: #F3E2CE;
+}
+
+/* BOUTONS */
+
+.btn-primary {
+  background: #F0820F !important;
+  border: none !important;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #d96f05 !important;
+}
+
+.btn-outline-primary {
+  border-color: #F0820F !important;
+  color: #F0820F !important;
+}
+
+.btn-outline-primary:hover {
+  background: #F0820F !important;
+  color: white !important;
+}
+
+.btn-outline-info,
+.btn-outline-danger {
+  border-radius: 6px;
+}
+
+/* ALERTS */
+
+.alert-success {
+  background: #EAF8EC;
+  border: 1px solid #B8E6C1;
+  color: #2E7D32;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.alert-danger {
+  background: #FFF0F0;
+  border: 1px solid #F3C4C4;
+  color: #B42318;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* MODAL */
+
+.modal-content {
+  border: none;
+  border-radius: 18px;
+  overflow: hidden;
+}
+
+.modal-header {
+  background: #FFF8F0;
+  border-bottom: 1px solid #F3E2CE;
+}
+
+.modal-title {
+  color: #7A5535;
+  font-weight: 700;
+}
+
+.modal-body {
+  padding: 20px;
+}
+
+.modal-footer {
+  border-top: 1px solid #F3E2CE;
+}
+
+/* FORM */
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5535;
+}
+
+.form-control,
+.form-select {
+  border: 1.5px solid #EDD9BE !important;
+  border-radius: 10px !important;
+  background: #FFF8F0 !important;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #F0820F !important;
+  box-shadow: 0 0 0 3px rgba(240,130,15,0.12) !important;
+}
+
+textarea.form-control {
+  resize: none;
+  min-height: 90px;
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+  .table thead th,
+  .table tbody td {
+    font-size: 12px;
+  }
+
+  .btn {
+    font-size: 12px;
+  }
+}

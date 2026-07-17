@@ -1,0 +1,134 @@
+<div class="login-page">
+
+  <!-- ══════════ NAVBAR ══════════ -->
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a routerLink="/home" class="nav-logo">
+        📚 <span>EduSchool</span>
+      </a>
+      <div class="nav-links">
+        <a routerLink="/home"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Accueil</a>
+        <a routerLink="/about"       routerLinkActive="active">À propos</a>
+        <a routerLink="/page-classe" routerLinkActive="active">Classes</a>
+        <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      </div>
+      <button class="btn-login-nav" routerLink="/login">Connexion →</button>
+    </div>
+  </nav>
+
+  <!-- ══════════ LOGIN SECTION ══════════ -->
+  <div class="login-wrap">
+
+    <!-- Côté gauche — image -->
+    <div class="login-left">
+      <img src="assets/img/carousel-1.jpg" alt="École" class="login-bg-img">
+      <div class="login-left-overlay">
+        <div class="login-left-content">
+          <h2>Bienvenue sur<br>EduSchool</h2>
+          <p>Votre espace de gestion scolaire pour suivre les élèves, les notes, les absences et bien plus.</p>
+          <div class="login-features">
+            <div class="feature-item">✅ Suivi des notes en temps réel</div>
+            <div class="feature-item">✅ Gestion des absences</div>
+            <div class="feature-item">✅ Communication parents-enseignants</div>
+            <div class="feature-item">✅ Emploi du temps en ligne</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Côté droit — formulaire -->
+    <div class="login-right">
+      <div class="login-card">
+
+        <div class="login-logo">📚</div>
+        <h3>Connexion</h3>
+        <p class="login-sub">Accédez à votre espace personnel</p>
+
+        <form [formGroup]="authForm" (ngSubmit)="login()">
+
+          <div class="field-group">
+            <label>Email</label>
+            <div class="input-wrap">
+              <span class="input-icon">✉️</span>
+              <input type="email" placeholder="votre@email.com" formControlName="email">
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Mot de passe</label>
+            <div class="input-wrap">
+              <span class="input-icon">🔒</span>
+              <input [type]="showPassword ? 'text' : 'password'"
+                     placeholder="••••••••"
+                     formControlName="motDePasse">
+              <button type="button" class="toggle-pwd" (click)="showPassword = !showPassword">
+                {{ showPassword ? '🙈' : '👁️' }}
+              </button>
+            </div>
+          </div>
+
+          <div class="login-alert" *ngIf="errorMessage">
+            ❌ {{ errorMessage }}
+          </div>
+
+          <button type="submit" class="btn-submit" [disabled]="loading">
+            <span *ngIf="loading" class="spinner"></span>
+            {{ loading ? 'Connexion...' : 'Se connecter' }}
+          </button>
+
+          <div class="forgot-link">
+            <a routerLink="/forgot-password">Mot de passe oublié ?</a>
+          </div>
+
+        </form>
+
+        <div class="login-back">
+          <a routerLink="/home">← Retour à l'accueil</a>
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════ FOOTER ══════════ -->
+  <footer class="home-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📍 Sidi Henri, Tunis</p>
+        <p>📞 +216 71 234 567</p>
+        <p>✉️ contact@ecoleprimaire.tn</p>
+      </div>
+      <div class="footer-col">
+        <h4>Liens rapides</h4>
+        <a routerLink="/home">Accueil</a>
+        <a routerLink="/about">À propos</a>
+        <a routerLink="/page-classe">Classes</a>
+      </div>
+      <div class="footer-col">
+        <h4>Galerie</h4>
+        <div class="footer-gallery">
+          <img src="assets/img/classes-1.jpg" alt="c1">
+          <img src="assets/img/classes-2.jpg" alt="c2">
+          <img src="assets/img/classes-3.jpg" alt="c3">
+          <img src="assets/img/classes-4.jpg" alt="c4">
+          <img src="assets/img/classes-5.jpg" alt="c5">
+          <img src="assets/img/classes-6.jpg" alt="c6">
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p>Restez informé des actualités de l'école.</p>
+        <div class="newsletter">
+          <input type="email" placeholder="Votre email">
+          <button class="btn-orange-sm">S'inscrire</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 École Primaire. Tous droits réservés.</span>
+    </div>
+  </footer>
+
+</div>

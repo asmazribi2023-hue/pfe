@@ -1,0 +1,129 @@
+<div class="rdv-page">
+
+  <!-- ── Header ── -->
+  <div class="rdv-header">
+    <div class="rdv-header-left">
+      <button class="btn-back" (click)="goBack()">← Retour</button>
+      <h3>📆 Mes rendez-vous</h3>
+    </div>
+    <button class="btn-new" (click)="openCreate()">➕ Nouveau rendez-vous</button>
+  </div>
+
+  <!-- ── Liste ── -->
+  <div class="rdv-list">
+
+    <div *ngIf="rendezVous.length === 0" class="rdv-empty">
+      <div class="empty-icon">📭</div>
+      <p>Aucun rendez-vous planifié</p>
+      <button class="btn-new" (click)="openCreate()">Créer un rendez-vous</button>
+    </div>
+
+    <div class="rdv-card" *ngFor="let rv of rendezVous"
+         [ngClass]="'rdv-card-' + rv.statut.toLowerCase()">
+
+      <!-- Bande colorée gauche -->
+      <div class="rdv-stripe"></div>
+
+      <div class="rdv-card-body">
+        <!-- Enseignant + statut -->
+        <div class="rdv-card-top">
+          <div class="rdv-ens">
+            <div class="rdv-ens-avatar">
+              {{ (rv.enseignant?.nom || '?')[0] }}{{ (rv.enseignant?.prenom || '')[0] }}
+            </div>
+            <div>
+              <div class="rdv-ens-name">
+                {{ rv.enseignant?.nom }} {{ rv.enseignant?.prenom }}
+              </div>
+              <div class="rdv-ens-role">Enseignant</div>
+            </div>
+          </div>
+          <span class="rdv-badge" [ngClass]="statutClass(rv.statut)">
+            {{ statutLabel(rv.statut) }}
+          </span>
+        </div>
+
+        <!-- Date + heure -->
+        <div class="rdv-card-info">
+          <span class="rdv-info-item">
+            📅 {{ rv.date | date:'EEEE dd MMMM yyyy':'':'fr' }}
+          </span>
+          <span class="rdv-info-item">
+            🕐 {{ rv.heure }}
+          </span>
+        </div>
+
+        <!-- Message si refusé -->
+        <div class="rdv-refused-msg" *ngIf="rv.statut === 'REFUSE'">
+          ❌ Votre demande a été refusée. Vous pouvez proposer une nouvelle date.
+        </div>
+
+        <!-- Actions -->
+        <div class="rdv-card-actions">
+          <!-- Modifier si REFUSE -->
+          <button class="btn-edit"
+                  *ngIf="rv.statut === 'REFUSE'"
+                  (click)="openEdit(rv)">
+            ✏️ Changer la date
+          </button>
+          <!-- Annuler si EN_ATTENTE -->
+          <button class="btn-cancel"
+                  *ngIf="rv.statut === 'EN_ATTENTE'"
+                  (click)="cancel(rv)">
+            🗑 Annuler
+          </button>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Modal créer / modifier ── -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-box" (click)="$event.stopPropagation()">
+
+    <div class="modal-head">
+      <h4>{{ modalTitle }}</h4>
+      <button class="modal-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="alert-error" *ngIf="errorMsg">❌ {{ errorMsg }}</div>
+
+    <!-- Enseignant (désactivé en mode edit) -->
+    <div class="field-group">
+      <label>Enseignant</label>
+      <select class="form-select"
+              [(ngModel)]="form.enseignantId"
+              [disabled]="mode === 'edit'">
+        <option [ngValue]="null">— Choisir un enseignant —</option>
+        <option *ngFor="let e of enseignants" [ngValue]="e.id">
+          {{ e.nom }} {{ e.prenom }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Date -->
+    <div class="field-group">
+      <label>Date</label>
+      <input type="date" class="form-control"
+             [(ngModel)]="form.date"
+             [min]="minDate">
+    </div>
+
+    <!-- Heure -->
+    <div class="field-group">
+      <label>Heure</label>
+      <input type="time" class="form-control" [(ngModel)]="form.heure">
+    </div>
+
+    <div class="modal-actions">
+      <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+      <button class="btn-primary" (click)="save()" [disabled]="saving">
+        <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+        {{ saving ? 'Envoi...' : (mode === 'edit' ? 'Modifier' : 'Envoyer la demande') }}
+      </button>
+    </div>
+
+  </div>
+</div>

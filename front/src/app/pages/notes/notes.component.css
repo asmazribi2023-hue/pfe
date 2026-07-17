@@ -1,0 +1,55 @@
+/* ── Grille formulaire note (même style que enseignant) ── */
+
+.note-form-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px 16px;
+}
+
+.note-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.note-field label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5535;
+  margin-bottom: 0;
+}
+
+.note-field .form-control,
+.note-field .form-select {
+  border: 1.5px solid #EDD9BE !important;
+  border-radius: 8px !important;
+  background: #FFF8F0 !important;
+  font-size: 13px;
+  padding: 6px 10px;
+}
+
+.note-field .form-control:focus,
+.note-field .form-select:focus {
+  border-color: #F0820F !important;
+  box-shadow: 0 0 0 3px rgba(240,130,15,0.12) !important;
+}
+
+/* Champ pleine largeur */
+.note-field-full {
+  grid-column: 1 / -1;
+}
+
+/* Texte d'aide sous les champs */
+.note-hint {
+  font-size: 11px;
+  margin-top: 3px;
+}
+
+@media (max-width: 576px) {
+  .note-form-grid {
+    grid-template-columns: 1fr;
+  }
+  .note-field-full {
+    grid-column: 1;
+  }
+}

@@ -1,0 +1,223 @@
+<div class="home-page">
+  <nav class="top-nav">
+    <div class="nav-inner">
+      <a routerLink="/home" class="nav-logo">
+        📚 <span>EduSchool</span>
+      </a>
+      <div class="nav-links">
+        <a routerLink="/home"        routerLinkActive="active" [routerLinkActiveOptions]="{exact:true}">Accueil</a>
+        <a routerLink="/about"       routerLinkActive="active">À propos</a>
+        <a routerLink="/page-classe" routerLinkActive="active">Classes</a>
+        <a routerLink="/contact" routerLinkActive="active">Contact</a>
+      </div>
+      <button class="btn-login" (click)="goToLogin()">Connexion →</button>
+    </div>
+  </nav>
+
+  <div class="carousel-wrap">
+    <div class="carousel-track" [style.transform]="'translateX(-' + currentSlide * 100 + '%)'">
+      <div class="carousel-slide" *ngFor="let s of slides">
+        <img [src]="s.image" [alt]="s.title" class="carousel-img">
+        <div class="carousel-overlay">
+          <div class="carousel-content">
+            <h1 class="carousel-title">{{ s.title }}</h1>
+            <p class="carousel-desc">{{ s.desc }}</p>
+            <div class="carousel-btns">
+              <button class="btn-orange" routerLink="/about">En savoir plus</button>
+              <button class="btn-dark" routerLink="/page-classe">Nos Classes</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+    <button class="arrow arrow-left"  (click)="prevSlide()">&#8249;</button>
+    <button class="arrow arrow-right" (click)="nextSlide()">&#8250;</button>
+    <div class="carousel-dots">
+      <span *ngFor="let s of slides; let i = index"
+            class="dot" [class.active]="i === currentSlide"
+            (click)="goToSlide(i)"></span>
+    </div>
+  </div>
+  <section class="section about-section">
+    <div class="about-text">
+      <h2>En savoir plus sur notre école et nos activités</h2>
+      <p>Notre école primaire offre un cadre bienveillant et stimulant où chaque enfant peut développer ses talents. Nous croyons en une éducation équilibrée alliant apprentissage académique et épanouissement personnel.</p>
+      <p>Nos enseignants qualifiés et passionnés accompagnent chaque élève dans son parcours scolaire avec dévouement et professionnalisme.</p>
+      <div class="about-actions">
+        <button class="btn-orange" routerLink="/about">Lire plus</button>
+        <div class="founder">
+          <img src="assets/img/user.jpg" alt="Directeur" class="founder-img">
+          <div>
+            <strong>Mohamed Zribi</strong>
+            <span>Directeur</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="about-imgs">
+      <div class="about-img-top">
+        <img src="assets/img/about-1.jpg" alt="École">
+      </div>
+      <div class="about-img-row">
+        <img src="assets/img/about-2.jpg" alt="Élèves">
+        <img src="assets/img/about-3.jpg" alt="Classe">
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CALL TO ACTION ══════════ -->
+  <section class="cta-section">
+    <div class="cta-box">
+      <div class="cta-img">
+        <img src="assets/img/call-to-action.jpg" alt="Devenir enseignant">
+      </div>
+      <div class="cta-text">
+        <h2>Rejoignez Notre Équipe</h2>
+        <p>Vous êtes passionné(e) par l'éducation et souhaitez contribuer à l'avenir de nos enfants ? Rejoignez notre équipe d'enseignants dévoués et faites la différence.</p>
+        <button class="btn-orange" (click)="goToLogin()">Commencer maintenant →</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════ CLASSES ══════════ -->
+  <section class="classes-section">
+    <div class="section-header">
+      <h2>Nos Classes</h2>
+      <p>Découvrez nos différentes classes et activités proposées pour l'épanouissement de votre enfant.</p>
+    </div>
+    <div class="classes-grid">
+      <div class="class-card" *ngFor="let c of classes">
+        <div class="class-img-wrap">
+          <img [src]="c.img" [alt]="c.nom">
+        </div>
+        <div class="class-body">
+          <h3>{{ c.nom }}</h3>
+          <div class="class-meta">
+            <div class="meta-item primary">
+              <span class="meta-label">Âge</span>
+              <span>{{ c.age }}</span>
+            </div>
+            <div class="meta-item success">
+              <span class="meta-label">Horaire</span>
+              <span>{{ c.heure }}</span>
+            </div>
+            <div class="meta-item warning">
+              <span class="meta-label">Capacité</span>
+              <span>{{ c.places }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="teachers-section">
+    <div class="section-header">
+      <h2>Nos Enseignants</h2>
+      <p>Une équipe de professionnels dévoués au service de l'éducation de vos enfants.</p>
+    </div>
+    <div class="teachers-grid">
+      <div class="teacher-card" *ngFor="let t of teachers">
+        <img [src]="t.img" [alt]="t.nom" class="teacher-img">
+        <div class="teacher-info">
+          <h3>{{ t.nom }}</h3>
+          <p>{{ t.role }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <!-- ══════════ CONTACT ══════════ -->
+  <section class="contact-section" id="contact-section">
+    <div class="section-header">
+      <h2>Contactez-Nous</h2>
+      <p>Nous sommes à votre disposition pour répondre à toutes vos questions.</p>
+    </div>
+    <div class="contact-box">
+
+      <!-- Infos uniquement -->
+      <div class="contact-left">
+        <div class="contact-info-cards">
+          <div class="contact-info-card">
+            <div class="contact-icon">📍</div>
+            <div>
+              <h5>Adresse</h5>
+              <p>Sidi Henri, Tunis, Tunisie</p>
+            </div>
+          </div>
+          <div class="contact-info-card">
+            <div class="contact-icon">📞</div>
+            <div>
+              <h5>Téléphone</h5>
+              <p>+216 71 234 567</p>
+            </div>
+          </div>
+          <div class="contact-info-card">
+            <div class="contact-icon">✉️</div>
+            <div>
+              <h5>Email</h5>
+              <p>contact@ecoleprimaire.tn</p>
+            </div>
+          </div>
+          <div class="contact-info-card">
+            <div class="contact-icon">🕐</div>
+            <div>
+              <h5>Horaires</h5>
+              <p>Lun – Ven : 8h00 – 17h00</p>
+            </div>
+          </div>
+        </div>
+
+        <button class="btn-orange" routerLink="/contact">
+          Contactez-Nous →
+        </button>
+      </div>
+
+      <!-- Map -->
+      <div class="contact-map">
+        <iframe
+          src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3193.0!2d10.1815!3d36.8065!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x12fd337f5e7ef543%3A0xd671924e714a0275!2sSidi%20Bou%20Said%2C%20Tunisia!5e0!3m2!1sen!2stn!4v1620000000000!5m2!1sen!2stn"
+          width="100%" height="100%"
+          style="border:0; border-radius: 0 20px 20px 0;"
+          allowfullscreen="" loading="lazy"
+          referrerpolicy="no-referrer-when-downgrade"
+          title="Localisation de l'école">
+        </iframe>
+      </div>
+
+    </div>
+  </section>
+  <footer class="home-footer">
+    <div class="footer-grid">
+      <div class="footer-col">
+        <h4>Contact</h4>
+        <p>📍 Sidi Henri, Tunis</p>
+        <p>📞 +216 71 234 567</p>
+        <p>✉️ contact@ecoleprimaire.tn</p>
+      </div>
+      <div class="footer-col">
+        <h4>Liens rapides</h4>
+        <a routerLink="/home">Accueil</a>
+        <a routerLink="/about">À propos</a>
+        <a routerLink="/page-classe">Classes</a>
+        <a (click)="goToLogin()">Connexion</a>
+      </div>
+      <div class="footer-col">
+        <h4>Galerie</h4>
+        <div class="footer-gallery">
+          <img *ngFor="let c of classes" [src]="c.img" [alt]="c.nom">
+        </div>
+      </div>
+      <div class="footer-col">
+        <h4>Newsletter</h4>
+        <p>Restez informé des actualités de l'école.</p>
+        <div class="newsletter">
+          <input type="email" placeholder="Votre email" [(ngModel)]="newsletterEmail">
+          <button class="btn-orange sm" (click)="goToContactWithEmail(newsletterEmail)">S'inscrire</button>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© 2026 École Primaire. Tous droits réservés.</span>
+    </div>
+  </footer>
+
+</div>

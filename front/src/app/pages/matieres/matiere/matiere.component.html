@@ -1,0 +1,100 @@
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Matières</h3>
+    <button class="btn btn-primary" (click)="openAdd()">➕</button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage && !saving && !showDeleteModal">{{ errorMessage }}</div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+      <tr><th>Nom</th><th>Actions</th></tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let m of matieres">
+        <td>{{ m.nom }}</td>
+        <td>
+          <button class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(m)" title="Modifier">✏️</button>
+          <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(m.id)" title="Supprimer">🗑</button>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && matieres.length === 0">
+        <td colspan="2" class="text-center text-muted py-4">Aucun résultat</td>
+      </tr>
+      <tr *ngIf="loading">
+        <td colspan="2" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajout / Modification -->
+<div class="modal fade" id="matiereModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title" style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editing ? '✏️ Modifier' : '➕ Ajouter' }} une matière
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+        <div class="mb-2">
+          <label class="form-label">Nom <span class="text-danger">*</span></label>
+          <input class="form-control form-control-sm" [(ngModel)]="currentMatiere.nom">
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary" (click)="save()" [disabled]="saving"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editing ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Confirmation Suppression -->
+<div class="modal fade" id="deleteModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content">
+
+      <div class="modal-header">
+        <!-- pas de titre ici, tout est dans le body -->
+      </div>
+
+      <div class="modal-body">
+        <!-- Icône cercle orange avec ! -->
+        <div class="warning-icon">!</div>
+
+        <h5 class="confirm-title">Confirmation</h5>
+        <p class="confirm-text">
+          Supprimer cette matière ? Cette action est irréversible.
+        </p>
+        <div class="alert alert-danger py-2 mt-3" *ngIf="deleteError">
+          ❌ {{ deleteError }}
+        </div>
+      </div>
+
+      <div class="modal-footer">
+        <button class="btn btn-confirm-yes" (click)="deleteConfirmed()" [disabled]="deleting">
+          <span *ngIf="deleting" class="spinner-border spinner-border-sm me-1"></span>
+          {{ deleting ? '...' : 'Oui' }}
+        </button>
+        <button class="btn btn-confirm-cancel" (click)="closeDeleteModal()">
+          Annuler
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

@@ -1,0 +1,483 @@
+<div class="ens-container">
+
+  <!-- ─── SIDEBAR ─────────────────────────────────── -->
+  <aside class="sidebar">
+
+    <div class="sb-brand">
+      <span class="sb-logo-text">Edu<strong>School</strong></span>
+      <div class="sb-profile" (click)="showProfile=true" title="Mon profil">
+        <div class="sb-avatar">
+          <img *ngIf="parentPhotoUrl" [src]="parentPhotoUrl" style="width:100%;height:100%;border-radius:50%;object-fit:cover;" alt="photo">
+          <span *ngIf="!parentPhotoUrl">{{ parentInitials }}</span>
+        </div>
+        <div class="sb-profile-info">
+          <div class="sb-name">{{ parentDisplayName }}</div>
+          <div class="sb-role"><span class="role-dot"></span>Parent d'élève</div>
+        </div>
+      </div>
+    </div>
+
+    <nav class="sb-nav">
+      <div class="nav-section">
+        <div class="nav-section-label">Principal</div>
+        <div class="nav-item" (click)="selected='accueil'" [class.active]="selected==='accueil'">
+          <span class="nav-icon">🏠</span><span class="nav-label">Accueil</span>
+        </div>
+        <div class="nav-item" (click)="selected='emploi'" [class.active]="selected==='emploi'">
+          <span class="nav-icon">📅</span><span class="nav-label">Emploi du temps</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Mes enfant</div>
+        <div class="nav-item" (click)="selected='notes'" [class.active]="selected==='notes'">
+          <span class="nav-icon">📝</span><span class="nav-label">Notes</span>
+        </div>
+        <div class="nav-item" (click)="selected='absences'" [class.active]="selected==='absences'">
+          <span class="nav-icon">📋</span><span class="nav-label">Absences</span>
+          <span class="nav-badge" *ngIf="absences.length > 0">{{ absences.length }}</span>
+        </div>
+        <div class="nav-item" (click)="selected='devoirs'" [class.active]="selected==='devoirs'">
+          <span class="nav-icon">📄</span><span class="nav-label">Devoirs</span>
+        </div>
+        <div class="nav-item" (click)="selected='travaux'" [class.active]="selected==='travaux'">
+          <span class="nav-icon">📋</span><span class="nav-label">Travaux demandés</span>
+          <span class="nav-badge green" *ngIf="getTravauxAujourdhui().length > 0">{{ getTravauxAujourdhui().length }}</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Finances</div>
+        <div class="nav-item" (click)="selected='paiements'" [class.active]="selected==='paiements'">
+          <span class="nav-icon">💳</span><span class="nav-label">Paiements</span>
+        </div>
+      </div>
+
+      <div class="nav-section">
+        <div class="nav-section-label">Communication</div>
+        <div class="nav-item" (click)="selected='messages'" [class.active]="selected==='messages'">
+          <span class="nav-icon">💬</span><span class="nav-label">Messages</span>
+          <span class="nav-badge blue" *ngIf="unreadCount > 0">{{ unreadCount }}</span>
+        </div>
+        <div class="nav-item" (click)="selected='annonces'" [class.active]="selected==='annonces'">
+          <span class="nav-icon">📢</span><span class="nav-label">Annonces</span>
+        </div>
+        <div class="nav-item" (click)="selected='rendezvous'" [class.active]="selected==='rendezvous'">
+          <span class="nav-icon">📆</span><span class="nav-label">Rendez-vous</span>
+        </div>
+      </div>
+    </nav>
+
+    <div class="sb-footer">
+      <button class="btn-logout" (click)="logout()">
+        <span class="nav-icon">🔓</span><span>Déconnexion</span>
+      </button>
+    </div>
+  </aside>
+
+  <!-- ─── MAIN ─────────────────────────────────── -->
+  <main class="ens-main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-left">
+        <div class="topbar-greeting">Bonjour, <strong>{{ parentDisplayName }}</strong> 👨‍👩‍👧</div>
+        <div class="topbar-date">{{ today }}</div>
+      </div>
+      <div class="topbar-right">
+        <div class="topbar-badge warn" *ngIf="absences.length > 0" title="Absences">
+          <span>📋</span><span class="tb-count">{{ absences.length }}</span>
+        </div>
+        <div class="topbar-badge" *ngIf="unreadCount > 0" title="Messages non lus">
+          <span>💬</span><span class="tb-count">{{ unreadCount }}</span>
+        </div>
+        <div class="topbar-avatar" (click)="showProfile=true" title="Mon profil">
+          <img *ngIf="parentPhotoUrl" [src]="parentPhotoUrl" alt="photo">
+          <span *ngIf="!parentPhotoUrl">{{ parentInitials }}</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="page-body">
+
+      <div *ngIf="loadingDashboard" class="alert alert-info mb-0">
+        Chargement du tableau de bord...
+      </div>
+      <div *ngIf="dashboardErrorMessage" class="alert alert-danger mb-0">
+        {{ dashboardErrorMessage }}
+      </div>
+      <div *ngIf="!loadingDashboard && enfants.length === 0" class="empty-state card">
+        <div>👶</div>
+        Aucun élève n'est associé à ce compte parent.
+      </div>
+      <!-- ════════════ SÉLECTEUR D'ENFANT ════════════ -->
+      <div class="enfant-dropdown-wrapper" *ngIf="!loadingDashboard && enfants.length > 0">
+        <label class="field-label">Mes enfant</label>
+        <div class="sel-wrap">
+
+          <div class="sel-box" [class.open]="dropdownOpen" (click)="toggleEnfantDropdown()">
+            <div class="sel-left">
+              <div class="enfant-avatar-small active" *ngIf="selectedEnfant">
+                {{ getEnfantInitials(selectedEnfant) }}
+              </div>
+              <span *ngIf="selectedEnfant">
+          {{ selectedEnfant.prenom }} {{ selectedEnfant.nom }}
+          <span class="sel-classe">(Classe {{ selectedEnfant.classe?.nom }})</span>
+        </span>
+              <span class="sel-placeholder" *ngIf="!selectedEnfant">-- Choisir un enfant --</span>
+            </div>
+            <span class="chevron-icon" [class.open]="dropdownOpen">&#8964;</span>
+          </div>
+
+          <div class="enfant-dropdown" [class.open]="dropdownOpen">
+            <div class="dd-placeholder">-- Choisir un enfant --</div>
+            <div class="dd-item"
+                 *ngFor="let e of enfants"
+                 [class.active]="selectedEnfant?.id === e.id"
+                 (click)="selectEnfant(e)">
+              <div class="enfant-avatar-small" [class.active]="selectedEnfant?.id === e.id">
+                {{ getEnfantInitials(e) }}
+              </div>
+              <div class="dd-info">
+                <span class="dd-name">{{ e.prenom }} {{ e.nom }}</span>
+                <span class="dd-sub">Classe {{ e.classe?.nom }}</span>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+      <!-- ════════════ ACCUEIL ════════════ -->
+      <ng-container *ngIf="selected === 'accueil' && enfants.length > 0">
+
+        <div class="stats-grid">
+          <div class="stat-card" (click)="selected='notes'">
+            <div class="stat-label">Notes</div>
+            <div class="stat-val">{{ notes.length || 0 }}</div>
+            <div class="stat-sub"><span class="dot green"></span>Moy. {{ getMoyenne() }} / 20</div>
+          </div>
+          <div class="stat-card" (click)="selected='absences'">
+            <div class="stat-label">Absences</div>
+            <div class="stat-val">{{ absences.length || 0 }}</div>
+            <div class="stat-sub"><span class="dot red"></span>Ce trimestre</div>
+          </div>
+          <div class="stat-card" (click)="selected='messages'">
+            <div class="stat-label">Messages</div>
+            <div class="stat-val">{{ messages.length || 0 }}</div>
+            <div class="stat-sub"><span class="dot blue"></span>{{ unreadCount }} non lus</div>
+          </div>
+          <div class="stat-card" (click)="selected='rendezvous'">
+            <div class="stat-label">Rendez-vous</div>
+            <div class="stat-val">{{ rendezVous.length || 0 }}</div>
+            <div class="stat-sub"><span class="dot orange"></span>{{ pendingRdvCount }} en attente</div>
+          </div>
+        </div>
+
+        <div class="row-2">
+          <!-- Dernières notes -->
+          <div class="card">
+            <div class="card-head">
+              <h4>Dernières notes</h4>
+              <span class="chip">{{ (notes && notes.length) ? notes.slice(0,3).length : 0 }} récentes</span>
+            </div>
+            <table class="cls-table">
+              <tr><th>Matière</th><th>Note</th><th>Date</th></tr>
+              <tr *ngFor="let n of notes.slice(0, 3)">
+                <td>{{ n.matiere?.nom }}</td>
+                <td><span class="note-badge" [ngClass]="getNoteClass(n.valeur)">{{ n.valeur }} / 20</span></td>
+                <td class="td-muted">{{ n.date | date:'dd/MM/yyyy' }}</td>
+              </tr>
+              <tr *ngIf="notes.length === 0">
+                <td colspan="3" class="empty-state"><div>📭</div>Aucune note.</td>
+              </tr>
+            </table>
+            <button class="add-btn" (click)="selected='notes'">Voir toutes les notes →</button>
+          </div>
+
+          <!-- Absences récentes -->
+          <div class="card">
+            <div class="card-head">
+              <h4>Absences récentes</h4>
+              <span class="chip">{{ absences.length || 0 }} absences</span>
+            </div>
+            <table class="cls-table">
+              <tr><th>Date</th><th>Motif</th><th>Statut</th></tr>
+              <tr *ngFor="let a of absences.slice(0, 3)">
+                <td style="font-weight:700;">{{ a.date | date:'dd/MM/yyyy' }}</td>
+                <td class="td-muted">{{ a.motif || 'Non renseigné' }}</td>
+                <td><span class="abs-badge">Absent</span></td>
+              </tr>
+              <tr *ngIf="absences.length === 0">
+                <td colspan="3" class="empty-state"><div>✅</div>Aucune absence.</td>
+              </tr>
+            </table>
+            <button class="add-btn" (click)="selected='absences'">Voir toutes les absences →</button>
+          </div>
+        </div>
+
+        <div class="row-3">
+          <!-- Annonces -->
+          <div class="card">
+            <div class="card-head">
+              <h4>Annonces</h4>
+              <span class="chip">{{ annonces.length || 0 }} nouvelles</span>
+            </div>
+            <div class="notif-item" *ngFor="let a of annonces.slice(0, 3)"
+                 style="border-left-color: #F0820F">
+              <div class="notif-date">{{ a.titre || 'Annonce' }}</div>
+              <div class="notif-text">{{ a.contenu || 'Aucun contenu.' }}</div>
+            </div>
+            <div class="empty-state" *ngIf="annonces.length === 0"><div>📭</div>Aucune annonce.</div>
+          </div>
+
+          <!-- Envoyer message rapide -->
+          <div class="card">
+            <div class="card-head"><h4>Envoyer un message</h4></div>
+            <div class="notif-item" style="border-left-color: var(--blue); margin-bottom: 12px;">
+              Utilisez la messagerie dédiée pour contacter les enseignants.
+            </div>
+            <button class="send-btn" (click)="selected='messages'">Voir les messages →</button>
+          </div>
+        </div>
+
+        <!-- Moyenne générale -->
+        <div class="moyenne-card">
+          <div class="moyenne-icon">🎯</div>
+          <div>
+            <div class="moyenne-label">Moyenne générale du trimestre</div>
+            <div class="moyenne-value">{{ getMoyenne() }} / 20</div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════ NOTES ════════════ -->
+      <ng-container *ngIf="selected === 'notes' && enfants.length > 0">
+
+        <div class="card">
+          <div class="card-head">
+            <h4>📝 Notes de l'élève</h4>
+            <span class="chip">{{ notes.length || 0 }} notes</span>
+          </div>
+          <table class="cls-table">
+            <tr><th>Matière</th><th>Note</th><th>Date</th><th>Appréciation</th></tr>
+            <tr *ngFor="let n of notes">
+              <td style="font-weight:700;">{{ n.matiere?.nom }}</td>
+              <td><span class="note-badge" [ngClass]="getNoteClass(n.valeur)">{{ n.valeur }} / 20</span></td>
+              <td class="td-muted">{{ n.date | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <span *ngIf="n.valeur >= 14" class="appr-good">✅ Bien</span>
+                <span *ngIf="n.valeur >= 10 && n.valeur < 14" class="appr-avg">⚠️ Passable</span>
+                <span *ngIf="n.valeur < 10" class="appr-bad">❌ Insuffisant</span>
+              </td>
+            </tr>
+            <tr *ngIf="notes.length === 0">
+              <td colspan="4" class="empty-state">
+                <div>📭</div>Aucune note disponible.
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="moyenne-card">
+          <div class="moyenne-icon">🎯</div>
+          <div>
+            <div class="moyenne-label">Moyenne générale</div>
+            <div class="moyenne-value">{{ getMoyenne() }} / 20</div>
+          </div>
+          <button class="btn-bulletin" [disabled]="!selectedEnfant?.id" (click)="downloadBulletin()">
+            Télécharger bulletin
+          </button>
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════ ABSENCES ════════════ -->
+      <ng-container *ngIf="selected === 'absences' && enfants.length > 0">
+
+        <div class="card">
+          <div class="card-head">
+            <h4>📋 Absences de l'élève</h4>
+            <span class="chip">{{ absences.length || 0 }} absences</span>
+          </div>
+          <table class="cls-table">
+            <tr><th>Date</th><th>Motif</th><th>Statut</th></tr>
+            <tr *ngFor="let a of absences">
+              <td style="font-weight:700;">{{ a.date | date:'dd/MM/yyyy' }}</td>
+              <td class="td-muted">{{ a.motif || 'Non renseigné' }}</td>
+              <td><span class="abs-badge">Absent</span></td>
+            </tr>
+            <tr *ngIf="absences.length === 0">
+              <td colspan="3" class="empty-state">
+                <div>✅</div>Aucune absence enregistrée.
+              </td>
+            </tr>
+          </table>
+        </div>
+
+        <div class="notif-item" *ngIf="absences && absences.length > 0"
+             style="border-left-color: var(--red);">
+          ⚠️ Total : <strong>{{ absences.length }} absence(s)</strong> enregistrée(s) ce trimestre.
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════ EMPLOI DU TEMPS ════════════ -->
+      <ng-container *ngIf="selected === 'emploi' && enfants.length > 0">
+
+        <div class="card">
+          <div class="card-head">
+            <h4>📅 Emploi du temps hebdomadaire</h4>
+            <span class="chip">Classe {{ selectedEnfant?.classe?.nom }}</span>
+          </div>
+          <div class="notif-item" style="border-left-color:var(--blue); margin-bottom:14px;">
+            📌 Consultez l'emploi du temps hebdomadaire de votre enfant.
+          </div>
+          <div class="emploi-grid">
+            <div class="jour-card" *ngFor="let jour of emploiDuTemps">
+              <div class="jour-header">{{ jour.jour }}</div>
+              <div class="cours-item" *ngFor="let c of jour.cours">
+                <span class="heure">{{ c.heure }}</span>
+                <span class="matiere-label">{{ c.matiere }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </ng-container>
+
+      <!-- ════════════ DEVOIRS ════════════ -->
+      <ng-container *ngIf="selected === 'devoirs' && enfants.length > 0">
+        <div class="card">
+          <div class="card-head">
+            <h4>📄 Devoirs de la classe – {{ selectedEnfant?.classe?.nom }}</h4>
+            <span class="chip">{{ devoirs.length || 0 }} devoirs</span>
+          </div>
+          <div *ngIf="loadingDevoirs" class="text-muted">Chargement des devoirs...</div>
+          <table class="cls-table" *ngIf="!loadingDevoirs">
+            <tr><th>Titre</th><th>Matière</th><th>Remise</th><th>Fichier</th></tr>
+            <tr *ngFor="let d of devoirs">
+              <td style="font-weight:700;">{{ d.titre }}</td>
+              <td>{{ d.matiere?.nom || '-' }}</td>
+              <td class="td-muted">{{ d.dateRemise | date:'dd/MM/yyyy' }}</td>
+              <td>
+                <button class="btn-bulletin" (click)="openDevoirFile(d)">
+                  {{ d.fichierUrl ? 'Ouvrir' : 'Aucun fichier' }}
+                </button>
+              </td>
+            </tr>
+            <tr *ngIf="devoirs.length === 0">
+              <td colspan="4" class="empty-state">
+                <div>📚</div>Aucun devoir pour le moment.
+              </td>
+            </tr>
+          </table>
+          <button class="send-btn" (click)="ouvrirDevoirs()">Ouvrir la page complète des devoirs →</button>
+        </div>
+      </ng-container>
+
+      <!-- ════════════ TRAVAUX DEMANDÉS ════════════ -->
+      <ng-container *ngIf="selected === 'travaux' && enfants.length > 0">
+        <div class="card">
+          <div class="card-head">
+            <h4>📋 Travaux demandés – Classe {{ selectedEnfant?.classe?.nom }}</h4>
+            <span class="chip">{{ travauxDemandes.length || 0 }} travaux</span>
+          </div>
+          <div class="notif-item" style="border-left-color:var(--success); margin-bottom:14px;">
+            ✅ Travaux demandés aujourd'hui : <strong>{{ getTravauxAujourdhui().length }}</strong>
+          </div>
+          <div *ngIf="loadingTravaux" class="text-muted">Chargement des travaux...</div>
+          <table class="cls-table" *ngIf="!loadingTravaux">
+            <tr><th>Date</th><th>Titre</th><th>Matière</th><th>Description</th></tr>
+            <tr *ngFor="let t of travauxDemandes">
+              <td style="font-weight:700;">{{ t.date | date:'dd/MM/yyyy' }}</td>
+              <td>{{ t.titre }}</td>
+              <td>{{ t.matiere?.nom || '-' }}</td>
+              <td class="td-muted">{{ t.description || 'Aucune description' }}</td>
+            </tr>
+            <tr *ngIf="travauxDemandes.length === 0">
+              <td colspan="4" class="empty-state">
+                <div>✅</div>Aucun travail demandé pour le moment.
+              </td>
+            </tr>
+          </table>
+        </div>
+      </ng-container>
+
+      <!-- ════════════ MESSAGES ════════════ -->
+      <ng-container *ngIf="selected === 'messages'">
+        <div class="card">
+          <div class="card-head">
+            <h4>💬 Messages reçus</h4>
+            <span class="chip">{{ unreadCount }} non lus</span>
+          </div>
+          <div class="notif-item" *ngFor="let m of messages.slice(0, 8)">
+            <div class="notif-date">
+              {{ m.expediteur?.nom || 'Utilisateur' }} {{ m.expediteur?.prenom || '' }} • {{ m.date | date:'dd/MM/yyyy HH:mm' }}
+            </div>
+            <div class="notif-text">{{ m.contenu || 'Message vide' }}</div>
+          </div>
+          <div class="empty-state" *ngIf="messages.length === 0">
+            <div>📭</div>Aucun message pour le moment.
+          </div>
+          <button class="send-btn" (click)="ouvrirMessagerie()">Ouvrir la messagerie complète →</button>
+        </div>
+      </ng-container>
+
+      <!-- ════════════ ANNONCES ════════════ -->
+      <ng-container *ngIf="selected === 'annonces'">
+        <div class="card">
+          <div class="card-head">
+            <h4>📢 Annonces</h4>
+            <span class="chip">{{ annonces.length || 0 }} annonces</span>
+          </div>
+          <div class="notif-item" *ngFor="let a of annonces">
+            <div class="notif-date">{{ a.date | date:'dd/MM/yyyy HH:mm' }}</div>
+            <div class="notif-text"><strong>{{ a.titre || 'Annonce' }}</strong> — {{ a.contenu || 'Aucun contenu.' }}</div>
+          </div>
+          <div class="empty-state" *ngIf="annonces.length === 0">
+            <div>📭</div>Aucune annonce disponible.
+          </div>
+          <button class="send-btn" (click)="ouvrirAnnonces()">Ouvrir la page complète des annonces →</button>
+        </div>
+      </ng-container>
+
+      <!-- ════════════ RENDEZ-VOUS ════════════ -->
+      <ng-container *ngIf="selected === 'rendezvous'">
+        <div class="card">
+          <div class="card-head">
+            <h4>📆 Mes rendez-vous</h4>
+            <span class="chip">{{ rendezVous.length || 0 }} rendez-vous</span>
+          </div>
+          <table class="cls-table">
+            <tr><th>Enseignant</th><th>Date</th><th>Heure</th><th>Statut</th></tr>
+            <tr *ngFor="let rv of rendezVous">
+              <td style="font-weight:700;">{{ rv.enseignant?.nom }} {{ rv.enseignant?.prenom }}</td>
+              <td class="td-muted">{{ rv.date | date:'dd/MM/yyyy' }}</td>
+              <td>{{ rv.heure }}</td>
+              <td>{{ rv.statut }}</td>
+            </tr>
+            <tr *ngIf="rendezVous.length === 0">
+              <td colspan="4" class="empty-state">
+                <div>📭</div>Aucun rendez-vous planifié.
+              </td>
+            </tr>
+          </table>
+          <button class="send-btn" (click)="ouvrirRendezVous()">Gérer les rendez-vous →</button>
+        </div>
+      </ng-container>
+
+      <!-- ════════════ PAIEMENTS ════════════ -->
+      <ng-container *ngIf="selected === 'paiements'">
+        <app-paiements></app-paiements>
+      </ng-container>
+
+    </div>
+  </main>
+</div>
+
+<!-- Profil modal -->
+<app-profile-modal
+  [(visible)]="showProfile"
+  (profileUpdated)="onProfileUpdated($event)">
+</app-profile-modal>

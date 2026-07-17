@@ -1,0 +1,10 @@
+.public-navbar .nav-link {
+  color: #5a3e28;
+  font-weight: 500;
+  transition: color 0.2s;
+}
+
+.public-navbar .nav-link:hover,
+.public-navbar .active-link {
+  color: #f4a261 !important;
+}

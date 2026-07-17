@@ -1,0 +1,185 @@
+<div class="home-page">
+
+  <!-- ── KPI Cards ── -->
+  <div class="kpi-grid">
+
+    <div class="kpi-card kpi-blue" routerLink="/admin-dashboard/eleve">
+      <div class="kpi-icon">🎒</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.eleves || 0 }}</div>
+        <div class="kpi-label">Élèves</div>
+      </div>
+      <div class="kpi-trend">Inscrits</div>
+    </div>
+
+    <div class="kpi-card kpi-orange" routerLink="/admin-dashboard/enseignant">
+      <div class="kpi-icon">👨‍🏫</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.enseignants || 0 }}</div>
+        <div class="kpi-label">Enseignants</div>
+      </div>
+      <div class="kpi-trend">Corps enseignant</div>
+    </div>
+
+    <div class="kpi-card kpi-green" routerLink="/admin-dashboard/classe">
+      <div class="kpi-icon">🏫</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.classes || 0 }}</div>
+        <div class="kpi-label">Classes</div>
+      </div>
+      <div class="kpi-trend">Total école</div>
+    </div>
+
+    <div class="kpi-card kpi-red" routerLink="/admin-dashboard/parent">
+      <div class="kpi-icon">👨‍👩‍👧</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.parents || 0 }}</div>
+        <div class="kpi-label">Parents inscrits</div>
+      </div>
+      <div class="kpi-trend">Comptes actifs</div>
+    </div>
+
+  </div>
+
+  <div class="charts-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">📊</span>
+          Absences par classe
+        </div>
+        <span class="chip chip-orange">Statistiques</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas #absenceChart></canvas>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">📈</span>
+          Moyenne des notes par classe
+        </div>
+        <span class="chip chip-blue">Statistiques</span>
+      </div>
+      <div class="canvas-wrap">
+        <canvas #notesChart></canvas>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Enseignants + Classes ── -->
+  <div class="main-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">👨‍🏫</span>
+          Enseignants récents
+        </div>
+        <span class="chip chip-orange">{{ recentUsers.length }} affichés</span>
+      </div>
+
+      <div class="empty-state" *ngIf="recentUsers.length === 0">
+        <div class="empty-icon">📭</div>
+        <p>Aucun enseignant</p>
+      </div>
+
+      <div class="user-list">
+        <div class="user-item" *ngFor="let u of recentUsers">
+          <div class="u-avatar ens">{{ getInitials(u) }}</div>
+          <div class="u-info">
+            <div class="u-name">{{ u.nom }} {{ u.prenom }}</div>
+            <div class="u-role">{{ getRoleLabel(u) }}</div>
+          </div>
+          <span class="badge-ok">✓ Actif</span>
+        </div>
+      </div>
+
+      <a class="see-all-btn" routerLink="/admin-dashboard/enseignant">
+        + Voir tous les enseignants
+      </a>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">🏫</span>
+          Classes récentes
+        </div>
+        <span class="chip chip-blue">{{ recentClasses.length }} affichées</span>
+      </div>
+
+      <div class="empty-state" *ngIf="recentClasses.length === 0">
+        <div class="empty-icon">📭</div>
+        <p>Aucune classe</p>
+      </div>
+
+      <div class="user-list">
+        <div class="user-item" *ngFor="let c of recentClasses">
+          <div class="u-avatar cls">{{ c.nom?.charAt(0) || 'C' }}</div>
+          <div class="u-info">
+            <div class="u-name">{{ c.nom }}</div>
+            <div class="u-role">Année : {{ c.anneeScalaire || '—' }}</div>
+          </div>
+          <span class="badge-year">{{ c.anneeScalaire || '2025-2026' }}</span>
+        </div>
+      </div>
+
+      <a class="see-all-btn" routerLink="/admin-dashboard/classe">
+        + Voir toutes les classes
+      </a>
+    </div>
+
+  </div>
+
+  <!-- ── Notifications + Annonce ── -->
+  <div class="main-grid">
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">🔔</span>
+          Notifications
+        </div>
+        <span class="chip chip-red">{{ notifications.length }}</span>
+      </div>
+
+      <div class="notif-list">
+        <div class="notif-item" *ngFor="let n of notifications"
+             [style.border-left-color]="n.color">
+          <div class="notif-dot" [style.background]="n.color"></div>
+          <div class="notif-body">
+            <div class="notif-text">{{ n.text }}</div>
+            <div class="notif-date">{{ n.date }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">📢</span>
+          Envoyer une annonce globale
+        </div>
+      </div>
+      <div class="announce-wrap">
+        <textarea class="announce-area"
+                  [(ngModel)]="announcement"
+                  placeholder="Écrire une annonce pour tous les utilisateurs...">
+        </textarea>
+        <button class="send-btn"
+                (click)="sendAnnouncement()"
+                [disabled]="!announcement.trim()">
+          Envoyer →
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>

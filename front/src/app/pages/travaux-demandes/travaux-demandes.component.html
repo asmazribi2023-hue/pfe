@@ -1,0 +1,125 @@
+<div class="page-container">
+  <div class="page-header">
+    <h1>📋 Travaux demandés</h1>
+    <button class="btn-primary" (click)="openAddModal()">
+      ➕ Ajouter un travail
+    </button>
+  </div>
+
+  <div *ngIf="loading" class="loading-spinner">
+    Chargement...
+  </div>
+
+  <div *ngIf="!loading && travaux.length === 0" class="empty-state">
+    <div class="empty-icon">📚</div>
+    <h3>Aucun travail demandé</h3>
+    <p>Commencez par ajouter un travail demandé pour vos élèves</p>
+  </div>
+
+  <div *ngIf="!loading && travaux.length > 0" class="card">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Titre</th>
+          <th>Description</th>
+          <th>Classe</th>
+          <th>Matière</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let travail of travaux">
+          <td>{{ travail.date | date:'dd/MM/yyyy' }}</td>
+          <td><strong>{{ travail.titre }}</strong></td>
+          <td>{{ travail.description || '-' }}</td>
+          <td>{{ travail.classe?.nom || '-' }}</td>
+          <td>{{ travail.matiere?.nom || '-' }}</td>
+          <td class="actions">
+            <button class="btn-icon btn-edit" (click)="openEditModal(travail)" title="Modifier">
+              ✏️
+            </button>
+            <button class="btn-icon btn-delete" (click)="delete(travail)" title="Supprimer">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingTravail ? 'Modifier' : 'Ajouter' }} un travail demandé</h2>
+      <button class="btn-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Date <span class="required">*</span></label>
+        <input 
+          type="date" 
+          [(ngModel)]="formData.date" 
+          class="form-control"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Titre <span class="required">*</span></label>
+        <input 
+          type="text" 
+          [(ngModel)]="formData.titre" 
+          class="form-control"
+          placeholder="Ex: Exercices de mathématiques"
+          required>
+      </div>
+
+      <div class="form-group">
+        <label>Description</label>
+        <textarea 
+          [(ngModel)]="formData.description" 
+          class="form-control"
+          rows="3"
+          placeholder="Détails du travail demandé..."></textarea>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Classe</label>
+          <select 
+            class="form-control"
+            [value]="formData.classe?.id || ''"
+            (change)="onClasseChange($event)">
+            <option value="">-- Sélectionner --</option>
+            <option *ngFor="let classe of classes" [value]="classe.id">
+              {{ classe.nom }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Matière</label>
+          <select 
+            class="form-control"
+            [value]="formData.matiere?.id || ''"
+            (change)="onMatiereChange($event)">
+            <option value="">-- Sélectionner --</option>
+            <option *ngFor="let matiere of matieres" [value]="matiere.id">
+              {{ matiere.nom }}
+            </option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-secondary" (click)="closeModal()">Annuler</button>
+      <button class="btn-primary" (click)="save()">
+        {{ editingTravail ? 'Modifier' : 'Ajouter' }}
+      </button>
+    </div>
+  </div>
+</div>

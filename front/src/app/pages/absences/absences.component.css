@@ -1,0 +1,176 @@
+/* ─────────────────────────────
+   PAGE ABSENCES
+───────────────────────────── */
+
+.container {
+  animation: fadeIn .25s ease;
+}
+
+h3,
+h5 {
+  color: #7A5535;
+  font-weight: 700;
+}
+
+/* CONTROLS */
+
+.form-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: #7A5535;
+}
+
+.form-control,
+.form-select {
+  border: 1.5px solid #EDD9BE !important;
+  border-radius: 10px !important;
+  background: #FFF8F0 !important;
+  font-size: 13px;
+  padding: 8px 12px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: #F0820F !important;
+  box-shadow: 0 0 0 3px rgba(240,130,15,0.12) !important;
+}
+
+/* TABLE */
+
+.table {
+  border-radius: 12px;
+  overflow: hidden;
+  background: white;
+}
+
+.table thead {
+  background: #7A5535 !important;
+  color: white;
+}
+
+.table thead th {
+  font-size: 13px;
+  font-weight: 600;
+  border: none;
+}
+
+.table tbody td {
+  font-size: 13px;
+  vertical-align: middle;
+}
+
+.table-bordered>:not(caption)>*>* {
+  border-color: #F3E2CE;
+}
+
+.table-hover tbody tr:hover {
+  background: #FFF8F0;
+}
+
+.table-danger {
+  background: #FFF3F3 !important;
+}
+
+/* SWITCH */
+
+.form-check-input {
+  width: 42px;
+  height: 22px;
+  cursor: pointer;
+}
+
+.form-check-input:checked {
+  background-color: #F0820F;
+  border-color: #F0820F;
+}
+
+/* BUTTONS */
+
+.btn-primary {
+  background: #F0820F !important;
+  border: none !important;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.btn-primary:hover {
+  background: #d96f05 !important;
+}
+
+.btn-outline-danger {
+  border-radius: 6px;
+}
+
+/* ALERTS */
+
+.alert-success {
+  background: #EAF8EC;
+  border: 1px solid #B8E6C1;
+  color: #2E7D32;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.alert-danger {
+  background: #FFF0F0;
+  border: 1px solid #F3C4C4;
+  color: #B42318;
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+.alert-warning {
+  border-radius: 10px;
+  font-size: 13px;
+}
+
+/* MODAL AJOUT */
+
+.modal-box {
+  animation: fadeIn .25s ease;
+}
+
+.modal-box h5 {
+  color: #7A5535;
+  font-weight: 700;
+}
+
+/* SPINNER */
+
+.spinner-border-sm {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* ANIMATION */
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 768px) {
+
+  .table thead th,
+  .table tbody td {
+    font-size: 12px;
+  }
+
+  .btn {
+    font-size: 12px;
+  }
+
+  .modal-box {
+    width: 95% !important;
+    padding: 18px !important;
+  }
+}

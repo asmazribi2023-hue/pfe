@@ -1,0 +1,149 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Devoirs</h3>
+    <button class="btn btn-primary" (click)="openAdd()"
+            *ngIf="authService.isAdmin() || authService.isEnseignant()">➕</button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage && !saving">{{ errorMessage }}</div>
+
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+      <tr>
+        <th>Titre</th><th>Classe</th><th>Matière</th>
+        <th>Date remise</th><th>Fichier</th>
+        <th *ngIf="authService.isAdmin() || authService.isEnseignant()">Actions</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let d of devoirs">
+        <td>{{ d.titre }}</td>
+        <td>{{ d.classe?.nom || '-' }}</td>
+        <td>{{ d.matiere?.nom || '-' }}</td>
+        <td>{{ d.dateRemise }}</td>
+        <td>
+          <button *ngIf="d.fichierUrl" class="btn btn-sm btn-outline-info"
+                  (click)="openFile(d)">📎 Télécharger</button>
+          <span *ngIf="!d.fichierUrl" class="text-muted">-</span>
+        </td>
+        <td *ngIf="authService.isAdmin() || authService.isEnseignant()">
+          <button class="btn btn-sm btn-outline-primary me-1" *ngIf="canManageDevoir(d)" (click)="openEdit(d)">✏️</button>
+          <button class="btn btn-sm btn-outline-danger" *ngIf="canManageDevoir(d)" (click)="confirmDelete(d.id)">🗑</button>
+          <span *ngIf="!canManageDevoir(d)" class="text-muted small">Lecture seule</span>
+        </td>
+      </tr>
+      <tr *ngIf="!loading && devoirs.length === 0">
+        <td colspan="6" class="text-center text-muted py-4">Aucun résultat</td>
+      </tr>
+      <tr *ngIf="loading">
+        <td colspan="6" class="text-center py-4">
+          <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+        </td>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajouter / Modifier -->
+<div class="modal fade" id="devoirModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title">{{ editingId ? 'Modifier' : 'Ajouter' }} un Devoir</h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body">
+        <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+        <div class="mb-2">
+          <label class="form-label">Titre <span class="text-danger">*</span></label>
+          <input class="form-control" [(ngModel)]="currentDevoir.titre">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Description</label>
+          <textarea class="form-control" rows="3" [(ngModel)]="currentDevoir.description"></textarea>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Date de remise</label>
+          <input type="date" class="form-control" [(ngModel)]="currentDevoir.dateRemise">
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Classe</label>
+          <select class="form-select" [(ngModel)]="currentDevoir.classeId">
+            <option [ngValue]="null">-- Choisir --</option>
+            <option *ngFor="let c of classes" [ngValue]="c.id">{{ c.nom }}</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Matière</label>
+          <select class="form-select" [(ngModel)]="currentDevoir.matiereId">
+            <option [ngValue]="null">-- Choisir --</option>
+            <option *ngFor="let m of matieres" [ngValue]="m.id">{{ m.nom }}</option>
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Fichier (optionnel)</label>
+          <input type="file" class="form-control" (change)="onFileChange($event)">
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-primary" (click)="save()" [disabled]="saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editingId ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== Modal Confirmation Suppression ===== -->
+<div class="modal fade" id="confirmDeleteDevoirModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <div class="modal-content" style="border-radius: 16px; border: none; text-align: center; padding: 36px 28px;">
+
+      <!-- Icône cercle orange -->
+      <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+        <div style="
+          width: 76px; height: 76px; border-radius: 50%;
+          border: 3px solid #F0820F;
+          display: flex; align-items: center; justify-content: center;">
+          <span style="font-size: 38px; color: #F0820F; font-weight: 800; line-height: 1;">!</span>
+        </div>
+      </div>
+
+      <!-- Titre -->
+      <h4 style="font-size: 24px; font-weight: 700; color: #1a1a1a; margin-bottom: 10px;">
+        Confirmation
+      </h4>
+
+      <!-- Message -->
+      <p style="color: #666; font-size: 15px; margin-bottom: 28px;">
+        Supprimer ce devoir ?
+      </p>
+
+      <!-- Boutons -->
+      <div style="display: flex; justify-content: center; gap: 14px;">
+        <button class="btn"
+                (click)="executeDelete()"
+                style="
+                  background: #6c63ff; color: white; border: none;
+                  border-radius: 8px; padding: 10px 36px;
+                  font-size: 15px; font-weight: 600; min-width: 100px;">
+          Oui
+        </button>
+        <button class="btn"
+                (click)="cancelDelete()"
+                style="
+                  background: #6c757d; color: white; border: none;
+                  border-radius: 8px; padding: 10px 36px;
+                  font-size: 15px; font-weight: 600; min-width: 100px;">
+          Annuler
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

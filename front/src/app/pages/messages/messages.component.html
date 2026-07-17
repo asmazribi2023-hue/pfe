@@ -1,0 +1,166 @@
+<div class="messages-page">
+
+  <!-- ══════════ PANNEAU GAUCHE ══════════ -->
+  <div class="left-panel">
+
+    <div class="panel-head">
+      <button class="btn-back" (click)="goBack()">← Retour</button>
+      <h4>💬 Messages</h4>
+      <span class="count-badge">{{ conversations.length }}</span>
+    </div>
+
+    <!-- Recherche -->
+    <div class="search-box">
+      <input type="text" placeholder="🔍 Rechercher..." [(ngModel)]="searchTerm">
+    </div>
+
+    <!-- Bouton nouveau message -->
+    <button class="btn-new-msg" (click)="startNewConversation()">
+      ✉️ Nouveau message
+    </button>
+
+    <!-- Liste conversations -->
+    <div class="conv-list">
+      <div class="empty-conv" *ngIf="!loading && filteredConversations.length === 0">
+        <div class="icon">📭</div>
+        <p>Aucune conversation</p>
+      </div>
+
+      <button class="conversation"
+              *ngFor="let c of filteredConversations"
+              [class.active]="selectedUser?.id === c.user.id"
+              (click)="selectConversation(c.user)">
+        <div class="conv-avatar" [ngClass]="getRoleClass(c.user.role)">
+          {{ getInitials(c.user) }}
+        </div>
+        <div class="conv-info">
+          <div class="conv-name">{{ c.user.nom }} {{ c.user.prenom }}</div>
+          <div class="conv-preview">{{ c.lastMessage.contenu }}</div>
+        </div>
+        <div class="conv-meta">
+          <span class="conv-date">{{ c.lastMessage.date | date:'dd/MM HH:mm' }}</span>
+          <span class="unread-badge" *ngIf="c.unreadCount > 0">{{ c.unreadCount }}</span>
+        </div>
+      </button>
+    </div>
+
+  </div>
+
+  <!-- ══════════ PANNEAU DROIT ══════════ -->
+  <div class="right-panel">
+
+    <!-- ── Nouveau message (aucun utilisateur sélectionné) ── -->
+    <ng-container *ngIf="composing && !selectedUser">
+      <div class="chat-header">
+        <div class="chat-avatar">✉️</div>
+        <div>
+          <div class="chat-name">Nouveau message</div>
+          <div class="chat-role">Choisissez un destinataire</div>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm ms-auto" (click)="cancelCompose()">✕</button>
+      </div>
+
+      <div class="empty-conv">
+        <div class="icon">👤</div>
+        <p>Sélectionnez un destinataire ci-dessous</p>
+      </div>
+
+      <div class="compose-area">
+        <div class="compose-select mb-2">
+          <select class="form-select" [(ngModel)]="composeDestinataireId">
+            <option [ngValue]="null">— Choisir un destinataire —</option>
+            <option *ngFor="let r of recipients" [ngValue]="r.id">
+              {{ r.nom }} {{ r.prenom }}
+            </option>
+          </select>
+        </div>
+        <div class="compose-row">
+          <textarea [(ngModel)]="composeMessage"
+                    rows="2"
+                    placeholder="Votre message..."
+                    (keydown.enter)="onEnterSend($event)"></textarea>
+          <button class="btn-send" (click)="sendMessage()" [disabled]="!composeMessage.trim() || !composeDestinataireId">
+            ➤ Envoyer
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── Conversation sélectionnée ── -->
+    <ng-container *ngIf="selectedUser">
+      <div class="chat-header">
+        <div class="chat-avatar" [ngClass]="getRoleClass(selectedUser.role)">
+          {{ getInitials(selectedUser) }}
+        </div>
+        <div>
+          <div class="chat-name">{{ selectedUser.nom }} {{ selectedUser.prenom }}</div>
+          <div class="chat-role">{{ getRoleLabel(selectedUser.role) }}</div>
+        </div>
+        <div class="chat-header-actions ms-auto">
+          <button class="btn-delete-conv" (click)="deleteConversation()" title="Supprimer la conversation">
+            🗑 Supprimer
+          </button>
+          <button class="btn btn-outline-secondary btn-sm" (click)="closeConversation()">✕</button>
+        </div>
+      </div>
+
+      <!-- Fil de messages -->
+      <div class="thread" #threadContainer>
+        <div class="empty-thread" *ngIf="thread.length === 0">
+          Aucun message dans cette conversation
+        </div>
+
+        <div class="msg"
+             *ngFor="let m of thread"
+             [class.own]="m.expediteur?.id === meId">
+          <div class="bubble">{{ m.contenu || 'Message vide' }}</div>
+          <div class="msg-footer">
+            <span class="msg-date">{{ m.date | date:'dd/MM/yyyy HH:mm' }}</span>
+            <button class="btn-del-msg" (click)="deleteMessage(m)" title="Supprimer ce message">🗑</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Zone de saisie -->
+      <div class="compose-area">
+        <div class="compose-row">
+          <textarea [(ngModel)]="composeMessage"
+                    rows="2"
+                    placeholder="Écrire un message..."
+                    (keydown.enter)="onEnterSend($event)"></textarea>
+          <button class="btn-send" (click)="sendMessage()" [disabled]="!composeMessage.trim()">
+            ➤ Envoyer
+          </button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── Aucune conversation sélectionnée ── -->
+    <ng-container *ngIf="!selectedUser && !composing">
+      <div class="empty-conv">
+        <div class="icon">💬</div>
+        <p>Sélectionnez une conversation ou démarrez-en une nouvelle</p>
+      </div>
+    </ng-container>
+
+    <!-- ── Diffusion (Admin / Enseignant) ── -->
+    <div class="broadcast-panel" *ngIf="canBroadcast()">
+      <h6>📢 Diffusion à une classe</h6>
+      <div class="broadcast-row">
+        <select class="form-select" [(ngModel)]="broadcastClasseId">
+          <option [ngValue]="null">— Choisir une classe —</option>
+          <option *ngFor="let c of classes" [ngValue]="c.id">{{ c.nom }}</option>
+        </select>
+        <input class="form-control"
+               [(ngModel)]="broadcastMessage"
+               placeholder="Message à diffuser à tous les parents...">
+        <button class="btn-broadcast"
+                (click)="sendBroadcast()"
+                [disabled]="!broadcastClasseId || !broadcastMessage.trim()">
+          📤 Diffuser
+        </button>
+      </div>
+    </div>
+
+  </div>
+</div>

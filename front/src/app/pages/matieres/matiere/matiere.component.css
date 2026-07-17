@@ -1,0 +1,123 @@
+/* ===== DELETE MODAL - Style Confirmation ===== */
+#deleteModal .modal-content {
+  border: none;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.2);
+  padding: 10px;
+}
+
+#deleteModal .modal-header {
+  border: none;
+  background: #fff;
+  padding: 24px 24px 0 24px;
+  justify-content: center;
+}
+
+#deleteModal .modal-header .btn-close {
+  display: none;
+}
+
+#deleteModal .modal-body {
+  padding: 16px 32px 8px 32px;
+  text-align: center;
+  background: #fff;
+}
+
+/* Icône cercle orange */
+#deleteModal .warning-icon {
+  width: 80px;
+  height: 80px;
+  border-radius: 50%;
+  border: 3px solid #F0820F;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 24px auto;
+  font-size: 36px;
+  color: #F0820F;
+  font-weight: 300;
+  animation: popIn 0.3s ease;
+}
+
+#deleteModal .modal-body h5.confirm-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #2d2d2d;
+  margin-bottom: 12px;
+  font-family: 'Georgia', serif;
+}
+
+#deleteModal .modal-body p.confirm-text {
+  font-size: 14px;
+  color: #555;
+  margin-bottom: 0;
+  line-height: 1.6;
+}
+
+#deleteModal .modal-footer {
+  border: none;
+  background: #fff;
+  padding: 20px 32px 28px 32px;
+  justify-content: center;
+  gap: 16px;
+}
+
+/* Bouton Oui */
+#deleteModal .btn-confirm-yes {
+  min-width: 110px;
+  padding: 10px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: #6C63FF;
+  border: none;
+  color: #fff;
+  transition: background 0.2s, transform 0.15s, box-shadow 0.2s;
+  box-shadow: 0 4px 14px rgba(108, 99, 255, 0.35);
+}
+
+#deleteModal .btn-confirm-yes:hover:not(:disabled) {
+  background: #5a52e0;
+  transform: translateY(-1px);
+  box-shadow: 0 6px 18px rgba(108, 99, 255, 0.45);
+}
+
+#deleteModal .btn-confirm-yes:disabled {
+  opacity: 0.7;
+  cursor: not-allowed;
+}
+
+/* Bouton Annuler */
+#deleteModal .btn-confirm-cancel {
+  min-width: 110px;
+  padding: 10px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 8px;
+  background: #6c757d;
+  border: none;
+  color: #fff;
+  transition: background 0.2s, transform 0.15s;
+}
+
+#deleteModal .btn-confirm-cancel:hover {
+  background: #5a6268;
+  transform: translateY(-1px);
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes popIn {
+  0%   { transform: scale(0.5); opacity: 0; }
+  70%  { transform: scale(1.1); }
+  100% { transform: scale(1);   opacity: 1; }
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(-20px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0)    scale(1);    }
+}
+
+#deleteModal.show .modal-dialog {
+  animation: fadeSlideIn 0.3s ease;
+}

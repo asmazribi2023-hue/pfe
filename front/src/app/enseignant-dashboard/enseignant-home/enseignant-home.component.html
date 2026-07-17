@@ -1,0 +1,134 @@
+<div class="home-page">
+
+  <div class="kpi-grid">
+
+    <div class="kpi-card kpi-blue">
+      <div class="kpi-icon">🏫</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.classes }}</div>
+        <div class="kpi-label">Mes classes</div>
+      </div>
+      <div class="kpi-trend">Actives</div>
+    </div>
+
+    <div class="kpi-card kpi-orange">
+      <div class="kpi-icon">🎒</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.eleves }}</div>
+        <div class="kpi-label">Mes élèves</div>
+      </div>
+      <div class="kpi-trend">Inscrits</div>
+    </div>
+
+    <div class="kpi-card kpi-red">
+      <div class="kpi-icon">📋</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.absences }}</div>
+        <div class="kpi-label">Absences</div>
+      </div>
+      <div class="kpi-trend">Historique</div>
+    </div>
+
+    <div class="kpi-card kpi-green">
+      <div class="kpi-icon">📝</div>
+      <div class="kpi-body">
+        <div class="kpi-val">{{ stats.notes }}</div>
+        <div class="kpi-label">Notes saisies</div>
+      </div>
+      <div class="kpi-trend">Cette année</div>
+    </div>
+
+  </div>
+
+  <!-- ── Contenu principal ── -->
+  <div class="main-grid">
+
+    <!-- Emploi du temps aujourd'hui -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">📅</span>
+          Emploi du temps — aujourd'hui
+        </div>
+        <span class="chip chip-blue">{{ todayLabel }}</span>
+      </div>
+
+      <div class="empty-state" *ngIf="todaySchedule.length === 0">
+        <div class="empty-icon">☀️</div>
+        <p>Aucun créneau prévu aujourd'hui</p>
+      </div>
+
+      <div class="schedule-list">
+        <div class="schedule-item" *ngFor="let slot of todaySchedule">
+          <div class="sched-time">
+            <span class="time-start">{{ slot.heureDebut }}</span>
+            <span class="time-sep">—</span>
+            <span class="time-end">{{ slot.heureFin }}</span>
+          </div>
+          <div class="sched-bar"></div>
+          <div class="sched-info">
+            <div class="sched-matiere">{{ slot.matiere?.nom || 'Matière' }}</div>
+            <div class="sched-meta">
+              <span class="sched-classe">{{ slot.classe?.nom || 'Classe' }}</span>
+              <span *ngIf="slot.salle" class="sched-salle">🚪 {{ slot.salle }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Mes classes -->
+    <div class="card">
+      <div class="card-header">
+        <div class="card-title">
+          <span class="card-icon">🏫</span>
+          Mes classes
+        </div>
+        <span class="chip chip-orange">{{ myClasses.length }} classe{{ myClasses.length > 1 ? 's' : '' }}</span>
+      </div>
+
+      <div class="empty-state" *ngIf="myClasses.length === 0">
+        <div class="empty-icon">📭</div>
+        <p>Aucune classe affectée</p>
+      </div>
+
+      <div class="class-list">
+        <div class="class-item" *ngFor="let c of myClasses">
+          <div class="class-avatar">{{ getClasseInitials(c) }}</div>
+          <div class="class-info">
+            <div class="class-name">{{ c.nom }}</div>
+            <div class="class-meta">{{ c.eleveCount || 0 }} élève{{ (c.eleveCount || 0) > 1 ? 's' : '' }}</div>
+          </div>
+          <div class="class-badge">
+            <span class="badge-ok">✓ Active</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Actions rapides ── -->
+  <div class="quick-actions">
+    <div class="qa-title">Actions rapides</div>
+    <div class="qa-grid">
+      <a class="qa-btn" routerLink="../notes">
+        <span class="qa-icon">📝</span>
+        <span>Saisir des notes</span>
+      </a>
+      <a class="qa-btn" routerLink="../absences">
+        <span class="qa-icon">📋</span>
+        <span>Marquer absences</span>
+      </a>
+      <a class="qa-btn" routerLink="../devoirs">
+        <span class="qa-icon">📄</span>
+        <span>Publier un devoir</span>
+      </a>
+      <a class="qa-btn" routerLink="../messages">
+        <span class="qa-icon">💬</span>
+        <span>Envoyer un message</span>
+      </a>
+    </div>
+  </div>
+
+</div>

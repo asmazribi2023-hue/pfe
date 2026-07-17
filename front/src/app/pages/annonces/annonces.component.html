@@ -1,0 +1,161 @@
+<div class="annonces-page">
+
+  <!-- ══════════ PANNEAU GAUCHE ══════════ -->
+  <div class="left-panel">
+
+    <div class="panel-head">
+      <button class="btn-back" (click)="goBack()">← Retour</button>
+      <h4>📢 Annonces</h4>
+      <span class="count-badge">{{ annonces.length }}</span>
+    </div>
+
+    <!-- Recherche -->
+    <div class="search-box">
+      <input type="text" placeholder="🔍 Rechercher..." [(ngModel)]="searchTerm">
+    </div>
+
+    <!-- Bouton publier -->
+    <button class="btn-new-msg" *ngIf="canPublish()" (click)="openCreate()">
+      📣 Nouvelle annonce
+    </button>
+
+    <!-- Liste annonces -->
+    <div class="conv-list">
+      <div class="loading-state" *ngIf="loading">
+        <div class="spinner-border spinner-border-sm"></div> Chargement...
+      </div>
+
+      <div class="empty-conv" *ngIf="!loading && filteredAnnonces.length === 0">
+        <div class="icon">📭</div>
+        <p>Aucune annonce</p>
+      </div>
+
+      <div class="conversation"
+           *ngFor="let a of filteredAnnonces"
+           [class.active]="selectedAnnonce?.id === a.id"
+           (click)="selectAnnonce(a)">
+        <div class="conv-avatar" [ngClass]="getAudienceClass(a.audience)">
+          {{ a.audience === 'ENSEIGNANT' ? '👨‍🏫' : '👨‍👩‍👧' }}
+        </div>
+        <div class="conv-info">
+          <div class="conv-name">{{ a.titre }}</div>
+          <div class="conv-preview">{{ a.contenu }}</div>
+        </div>
+        <div class="conv-meta">
+          <span class="conv-date">{{ a.date | date:'dd/MM' }}</span>
+          <span class="audience-badge" [ngClass]="getAudienceClass(a.audience)">
+            {{ getAudienceLabel(a.audience) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════ PANNEAU DROIT ══════════ -->
+  <div class="right-panel">
+
+    <!-- ── Détail annonce sélectionnée ── -->
+    <ng-container *ngIf="selectedAnnonce && !composing">
+      <div class="chat-header">
+        <div class="chat-avatar" [ngClass]="getAudienceClass(selectedAnnonce.audience)">
+          {{ selectedAnnonce.audience === 'ENSEIGNANT' ? '👨‍🏫' : '👨‍👩‍👧' }}
+        </div>
+        <div>
+          <div class="chat-name">{{ selectedAnnonce.titre }}</div>
+          <div class="chat-role">
+            {{ getAudienceLabel(selectedAnnonce.audience) }}
+          </div>
+        </div>
+        <div class="header-actions ms-auto" *ngIf="canEdit(selectedAnnonce)">
+          <button class="btn-edit" (click)="openEdit(selectedAnnonce)">✏️ Modifier</button>
+          <button class="btn-delete" (click)="remove(selectedAnnonce.id)">🗑 Supprimer</button>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm" *ngIf="!canEdit(selectedAnnonce)"
+                (click)="selectedAnnonce = null">✕</button>
+      </div>
+
+      <div class="annonce-detail">
+        <!-- Méta -->
+        <div class="detail-meta">
+          <div class="meta-item">
+            <span class="meta-label">📅 Date</span>
+            <span>{{ selectedAnnonce.date | date:'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">👤 Auteur</span>
+            <span>{{ selectedAnnonce.auteur?.nom }} {{ selectedAnnonce.auteur?.prenom }}</span>
+          </div>
+          <div class="meta-item" *ngIf="selectedAnnonce.classe">
+            <span class="meta-label">🏫 Classe</span>
+            <span>{{ selectedAnnonce.classe.nom }}</span>
+          </div>
+          <div class="meta-item">
+            <span class="meta-label">📡 Audience</span>
+            <span class="audience-chip" [ngClass]="getAudienceClass(selectedAnnonce.audience)">
+              {{ getAudienceLabel(selectedAnnonce.audience) }}
+            </span>
+          </div>
+        </div>
+
+        <!-- Contenu -->
+        <div class="detail-content">
+          <div class="content-label">📝 Contenu</div>
+          <div class="content-body">{{ selectedAnnonce.contenu }}</div>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── Formulaire création/édition ── -->
+    <ng-container *ngIf="composing">
+      <div class="chat-header">
+        <div class="chat-avatar school">📣</div>
+        <div>
+          <div class="chat-name">{{ editingId ? 'Modifier l\'annonce' : 'Nouvelle annonce' }}</div>
+          <div class="chat-role">Remplissez les informations ci-dessous</div>
+        </div>
+        <button class="btn btn-outline-secondary btn-sm ms-auto" (click)="cancelCompose()">✕</button>
+      </div>
+
+      <div class="compose-form">
+        <div class="form-group">
+          <label>Titre <span class="req">*</span></label>
+          <input class="form-input" type="text" [(ngModel)]="form.titre" placeholder="Titre de l'annonce">
+        </div>
+
+        <div class="form-group">
+          <label>Audience</label>
+          <select class="form-input" [(ngModel)]="form.audience">
+            <option value="ENSEIGNANT">👨‍🏫 Enseignants</option>
+            <option value="PARENT">👨‍👩‍👧 Parents</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Contenu <span class="req">*</span></label>
+          <textarea class="form-input" rows="6" [(ngModel)]="form.contenu"
+                    placeholder="Rédigez votre annonce..."></textarea>
+        </div>
+
+        <div class="compose-actions">
+          <button class="btn-send" (click)="save()">
+            {{ editingId ? '💾 Enregistrer' : '📣 Publier' }}
+          </button>
+          <button class="btn-cancel" (click)="cancelCompose()">Annuler</button>
+        </div>
+      </div>
+    </ng-container>
+
+    <!-- ── Aucune sélection ── -->
+    <ng-container *ngIf="!selectedAnnonce && !composing">
+      <div class="empty-conv">
+        <div class="icon">📢</div>
+        <p>Sélectionnez une annonce ou publiez-en une nouvelle</p>
+        <button class="btn-new-msg" *ngIf="canPublish()" (click)="openCreate()" style="width:auto;padding:10px 24px">
+          📣 Nouvelle annonce
+        </button>
+      </div>
+    </ng-container>
+
+  </div>
+</div>

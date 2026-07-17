@@ -1,0 +1,48 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <div class="d-flex align-items-center gap-2">
+      <button class="btn btn-outline-secondary btn-sm" (click)="goBack()">← Retour</button>
+      <h3 class="mb-0">Devoirs</h3>
+    </div>
+    <button class="btn btn-outline-secondary btn-sm" (click)="loadDevoirs()" [disabled]="loading">
+      🔄 Rafraîchir
+    </button>
+  </div>
+
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <div *ngIf="loading" class="text-center py-5">
+    <div class="spinner-border spinner-border-sm me-2"></div>
+    Chargement...
+  </div>
+
+  <div *ngIf="!loading && devoirs.length === 0 && !errorMessage" class="empty-state">
+    Aucun devoir disponible pour vos enfants.
+  </div>
+
+  <div class="row g-3" *ngIf="!loading && devoirs.length > 0">
+    <div class="col-12 col-md-6" *ngFor="let d of devoirs">
+      <div class="devoir-card h-100">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h5 class="mb-0">{{ d.titre }}</h5>
+          <span class="date-chip">{{ d.dateRemise | date:'dd/MM/yyyy' }}</span>
+        </div>
+
+        <p class="text-muted mb-2">{{ d.description || 'Aucune description' }}</p>
+
+        <div class="meta-row">
+          <span class="meta-label">Matiere:</span>
+          <span>{{ d.matiere?.nom || '-' }}</span>
+        </div>
+        <div class="meta-row mb-3">
+          <span class="meta-label">Classe:</span>
+          <span>{{ d.classe?.nom || '-' }}</span>
+        </div>
+
+        <button class="btn btn-sm btn-primary" (click)="openFile(d)">
+          {{ d.fichierUrl ? 'Telecharger' : 'Aucun fichier' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

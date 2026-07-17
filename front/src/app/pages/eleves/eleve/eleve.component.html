@@ -1,0 +1,152 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Élèves</h3>
+    <div class="d-flex gap-2">
+
+      <button class="btn btn-primary" (click)="openAdd()">➕</button>
+    </div>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage && !saving">{{ errorMessage }}</div>
+  <div class="alert alert-info" *ngIf="importMessage">{{ importMessage }}</div>
+
+  <!-- Filters -->
+  <div class="row mb-3 g-2">
+    <div class="col-md-6">
+      <input type="text" class="form-control" placeholder="Rechercher par nom ou prénom..."
+             [(ngModel)]="searchTerm" (ngModelChange)="onSearch()">
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" [(ngModel)]="filterClasseId" (ngModelChange)="onFilterClasse()">
+        <option [ngValue]="null">Toutes les classes</option>
+        <option *ngFor="let c of classes" [ngValue]="c.id">{{ c.nom }}</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Date naissance</th>
+          <th>Classe</th>
+          <th>Parents</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let e of eleves">
+          <td>{{ e.nom }}</td>
+          <td>{{ e.prenom }}</td>
+          <td>{{ e.dateNaissance }}</td>
+          <td>{{ e.classe?.nom || '-' }}</td>
+          <td>
+            <span class="badge bg-secondary me-1" *ngFor="let p of e.parents">
+              {{ p.nom }} {{ p.prenom }}
+            </span>
+            <span *ngIf="!e.parents || e.parents.length === 0" class="text-muted">-</span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEdit(e)" title="Modifier">✏️</button>
+            <button class="btn btn-sm btn-outline-success me-1"
+                    (click)="downloadBulletin(e)"
+                    [disabled]="downloadingBulletinId === e.id"
+                    title="Télécharger bulletin PDF">
+              <span *ngIf="downloadingBulletinId === e.id" class="spinner-border spinner-border-sm"></span>
+              <span *ngIf="downloadingBulletinId !== e.id">📄</span>
+            </button>
+            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(e.id)" title="Supprimer">🗑</button>
+          </td>
+        </tr>
+        <tr *ngIf="!loading && eleves.length === 0">
+          <td colspan="6" class="text-center text-muted py-4">Aucun résultat</td>
+        </tr>
+        <tr *ngIf="loading">
+          <td colspan="6" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajouter/Modifier -->
+<div class="modal fade" id="eleveModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title" style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editing ? '✏️ Modifier' : '➕ Ajouter' }} un élève
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label">Nom <span class="text-danger">*</span></label>
+            <input class="form-control form-control-sm" [(ngModel)]="currentEleve.nom">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Prénom <span class="text-danger">*</span></label>
+            <input class="form-control form-control-sm" [(ngModel)]="currentEleve.prenom">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Date de naissance</label>
+            <input type="date" class="form-control form-control-sm" [(ngModel)]="currentEleve.dateNaissance">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Sexe</label>
+            <select class="form-select form-select-sm" [(ngModel)]="currentEleve.sexe">
+              <option value="">--</option>
+              <option value="M">Masculin</option>
+              <option value="F">Féminin</option>
+            </select>
+          </div>
+          <div class="col-md-12">
+            <label class="form-label">Adresse</label>
+            <input class="form-control form-control-sm" [(ngModel)]="currentEleve.adresse">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Classe</label>
+            <select class="form-select form-select-sm" [(ngModel)]="currentEleve.classeId">
+              <option [ngValue]="null">-- Choisir une classe --</option>
+              <option *ngFor="let c of classes" [ngValue]="c.id">{{ c.nom }}</option>
+            </select>
+            <div class="form-text">
+              L'enseignant est déterminé par la classe. Sans classe, notes/absences ne fonctionneront pas.
+            </div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label">Parents</label>
+            <div class="border rounded p-2" style="max-height:150px;overflow-y:auto;">
+              <div *ngFor="let p of parents" class="form-check">
+                <input class="form-check-input" type="checkbox"
+                       [checked]="isParentSelected(p.id)"
+                       (change)="toggleParent(p.id, $any($event.target).checked)">
+                <label class="form-check-label">{{ p.nom }} {{ p.prenom }}</label>
+              </div>
+              <div *ngIf="parents.length === 0" class="text-muted small">Aucun parent disponible</div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary" (click)="save()" [disabled]="saving"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editing ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

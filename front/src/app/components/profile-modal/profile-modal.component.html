@@ -1,0 +1,118 @@
+<div class="pm-overlay" *ngIf="visible" (click)="close()"></div>
+
+<div class="pm-panel" *ngIf="visible">
+
+  <!-- Header -->
+  <div class="pm-header">
+    <h4>Mon Profil</h4>
+    <button class="pm-close" (click)="close()">✕</button>
+  </div>
+
+  <!-- Loading -->
+  <div class="pm-loading" *ngIf="loading">
+    <div class="spinner-border spinner-border-sm"></div> Chargement...
+  </div>
+
+  <div class="pm-body" *ngIf="!loading">
+
+    <!-- ── Avatar ── -->
+    <div class="pm-avatar-section">
+      <div class="pm-avatar-wrap">
+        <img *ngIf="previewUrl" [src]="previewUrl" class="pm-avatar-img" alt="Photo de profil">
+        <div *ngIf="!previewUrl" class="pm-avatar-initials">{{ initials }}</div>
+        <label class="pm-avatar-edit" title="Changer la photo">
+          <span *ngIf="!savingPhoto">📷</span>
+          <span *ngIf="savingPhoto" class="spinner-border spinner-border-sm"></span>
+          <input type="file" accept="image/*" (change)="onPhotoChange($event)" style="display:none">
+        </label>
+      </div>
+      <div class="pm-name">{{ profile.prenom }} {{ profile.nom }}</div>
+      <div class="pm-role-badge">{{ roleLabel }}</div>
+    </div>
+
+    <!-- Messages globaux -->
+    <div class="pm-alert success" *ngIf="successMsg">✅ {{ successMsg }}</div>
+    <div class="pm-alert error"   *ngIf="errorMsg">❌ {{ errorMsg }}</div>
+
+    <!-- ── Infos / Édition ── -->
+    <div class="pm-section" *ngIf="!changePasswordMode">
+
+      <ng-container *ngIf="!editMode">
+        <div class="pm-field">
+          <span class="pm-label">Prénom</span>
+          <span class="pm-value">{{ profile.prenom || '—' }}</span>
+        </div>
+        <div class="pm-field">
+          <span class="pm-label">Nom</span>
+          <span class="pm-value">{{ profile.nom || '—' }}</span>
+        </div>
+        <div class="pm-field">
+          <span class="pm-label">Email</span>
+          <span class="pm-value">{{ profile.email || '—' }}</span>
+        </div>
+        <div class="pm-field">
+          <span class="pm-label">Téléphone</span>
+          <span class="pm-value">{{ profile.telephone || '—' }}</span>
+        </div>
+        <div class="pm-actions">
+          <button class="pm-btn primary" (click)="startEdit()">✏️ Modifier</button>
+          <button class="pm-btn secondary" (click)="startChangePassword()">🔒 Mot de passe</button>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="editMode">
+        <div class="pm-form-group">
+          <label>Prénom <span class="req">*</span></label>
+          <input class="pm-input" [(ngModel)]="editData.prenom" placeholder="Prénom">
+        </div>
+        <div class="pm-form-group">
+          <label>Nom <span class="req">*</span></label>
+          <input class="pm-input" [(ngModel)]="editData.nom" placeholder="Nom">
+        </div>
+        <div class="pm-form-group">
+          <label>Téléphone</label>
+          <input class="pm-input" [(ngModel)]="editData.telephone" placeholder="Téléphone">
+        </div>
+        <div class="pm-form-group">
+          <label>Email</label>
+          <input class="pm-input" [value]="profile.email" disabled title="L'email ne peut pas être modifié">
+        </div>
+        <div class="pm-actions">
+          <button class="pm-btn primary" (click)="saveEdit()" [disabled]="saving">
+            <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+            {{ saving ? 'Enregistrement...' : '💾 Enregistrer' }}
+          </button>
+          <button class="pm-btn ghost" (click)="cancelEdit()">Annuler</button>
+        </div>
+      </ng-container>
+
+    </div>
+
+    <!-- ── Changement mot de passe ── -->
+    <div class="pm-section" *ngIf="changePasswordMode">
+      <div class="pm-alert success" *ngIf="passwordSuccessMsg">✅ {{ passwordSuccessMsg }}</div>
+      <div class="pm-alert error"   *ngIf="passwordErrorMsg">❌ {{ passwordErrorMsg }}</div>
+
+      <div class="pm-form-group">
+        <label>Ancien mot de passe</label>
+        <input class="pm-input" type="password" [(ngModel)]="oldPassword" placeholder="••••••••">
+      </div>
+      <div class="pm-form-group">
+        <label>Nouveau mot de passe</label>
+        <input class="pm-input" type="password" [(ngModel)]="newPassword" placeholder="Min. 8 caractères">
+      </div>
+      <div class="pm-form-group">
+        <label>Confirmer le mot de passe</label>
+        <input class="pm-input" type="password" [(ngModel)]="confirmPassword" placeholder="••••••••">
+      </div>
+      <div class="pm-actions">
+        <button class="pm-btn primary" (click)="savePassword()" [disabled]="saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : '🔒 Changer' }}
+        </button>
+        <button class="pm-btn ghost" (click)="cancelChangePassword()">Annuler</button>
+      </div>
+    </div>
+
+  </div>
+</div>

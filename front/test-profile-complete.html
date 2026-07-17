@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Test Complet - Profil et Mot de Passe</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        .header h1 { font-size: 28px; margin-bottom: 10px; }
+        .header p { opacity: 0.9; }
+        .content { padding: 30px; }
+        .section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 4px solid #667eea;
+        }
+        .section h2 {
+            color: #667eea;
+            margin-bottom: 15px;
+            font-size: 20px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            color: #333;
+        }
+        .form-group input {
+            width: 100%;
+            padding: 10px;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+        .form-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-right: 10px;
+            margin-bottom: 10px;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+        button:active {
+            transform: translateY(0);
+        }
+        .result {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 5px;
+            padding: 15px;
+            margin-top: 15px;
+            max-height: 300px;
+            overflow-y: auto;
+            font-family: 'Courier New', monospace;
+            font-size: 13px;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+        .success { color: #28a745; font-weight: bold; }
+        .error { color: #dc3545; font-weight: bold; }
+        .info { color: #17a2b8; font-weight: bold; }
+        .warning { color: #ffc107; font-weight: bold; }
+        .badge {
+            display: inline-block;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-right: 5px;
+            margin-bottom: 5px;
+        }
+        .badge-success { background: #d4edda; color: #155724; }
+        .badge-error { background: #f8d7da; color: #721c24; }
+        .badge-info { background: #d1ecf1; color: #0c5460; }
+        .steps {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 15px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+        }
+        .steps h3 {
+            color: #856404;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+        .steps ol {
+            margin-left: 20px;
+        }
+        .steps li {
+            margin-bottom: 5px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧪 Test Complet - Profil et Mot de Passe</h1>
+            <p>Testez toutes les fonctionnalités de gestion de profil</p>
+        </div>
+
+        <div class="content">
+            
+            <!-- ÉTAPES -->
+            <div class="steps">
+                <h3>📋 Étapes de Test</h3>
+                <ol>
+                    <li>Connectez-vous avec vos identifiants</li>
+                    <li>Récupérez votre profil actuel</li>
+                    <li>Modifiez votre profil</li>
+                    <li>Changez votre mot de passe (optionnel)</li>
+                    <li>Vérifiez les modifications</li>
+                </ol>
+            </div>
+
+            <!-- SECTION 1 : CONNEXION -->
+            <div class="section">
+                <h2>1️⃣ Connexion</h2>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="loginEmail" placeholder="admin@gmail.com" value="admin@gmail.com">
+                </div>
+                <div class="form-group">
+                    <label>Mot de passe</label>
+                    <input type="password" id="loginPassword" placeholder="••••••••" value="admin">
+                </div>
+                <button onclick="login()">🔐 Se connecter</button>
+                <button onclick="checkToken()">🔍 Vérifier Token</button>
+                <div id="loginResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- SECTION 2 : PROFIL ACTUEL -->
+            <div class="section">
+                <h2>2️⃣ Profil Actuel</h2>
+                <button onclick="getProfile()">📥 Récupérer Mon Profil</button>
+                <button onclick="checkLocalStorage()">💾 Vérifier localStorage</button>
+                <div id="profileResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- SECTION 3 : MODIFIER PROFIL -->
+            <div class="section">
+                <h2>3️⃣ Modifier Mon Profil</h2>
+                <div class="form-group">
+                    <label>Prénom</label>
+                    <input type="text" id="updatePrenom" placeholder="Jean">
+                </div>
+                <div class="form-group">
+                    <label>Nom</label>
+                    <input type="text" id="updateNom" placeholder="Dupont">
+                </div>
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="text" id="updateTelephone" placeholder="0612345678">
+                </div>
+                <button onclick="updateProfile()">💾 Enregistrer les Modifications</button>
+                <button onclick="fillCurrentProfile()">📋 Remplir avec Profil Actuel</button>
+                <div id="updateResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- SECTION 4 : CHANGER MOT DE PASSE -->
+            <div class="section">
+                <h2>4️⃣ Changer Mon Mot de Passe</h2>
+                <div class="form-group">
+                    <label>Ancien mot de passe</label>
+                    <input type="password" id="oldPassword" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label>Nouveau mot de passe (min. 8 caractères)</label>
+                    <input type="password" id="newPassword" placeholder="••••••••">
+                </div>
+                <div class="form-group">
+                    <label>Confirmer le nouveau mot de passe</label>
+                    <input type="password" id="confirmPassword" placeholder="••••••••">
+                </div>
+                <button onclick="changePassword()">🔒 Changer le Mot de Passe</button>
+                <div id="passwordResult" class="result" style="display:none;"></div>
+            </div>
+
+            <!-- SECTION 5 : VÉRIFICATION FINALE -->
+            <div class="section">
+                <h2>5️⃣ Vérification Finale</h2>
+                <button onclick="verifyChanges()">✅ Vérifier Toutes les Modifications</button>
+                <button onclick="logout()">🚪 Se Déconnecter</button>
+                <div id="verifyResult" class="result" style="display:none;"></div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8084/api/v1';
+        let currentProfile = null;
+
+        function showResult(elementId, content, type = 'info') {
+            const el = document.getElementById(elementId);
+            el.style.display = 'block';
+            el.innerHTML = content;
+            el.className = 'result ' + type;
+        }
+
+        function getAuthHeaders() {
+            const token = localStorage.getItem('accessToken');
+            return {
+                'Content-Type': 'application/json',
+                'Authorization': token ? `Bearer ${token}` : ''
+            };
+        }
+
+        async function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ email, motDePasse: password })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('accessToken', data.token);
+                    localStorage.setItem('role', data.role);
+                    localStorage.setItem('userId', data.userId);
+                    localStorage.setItem('nom', data.nom || '');
+                    localStorage.setItem('prenom', data.prenom || '');
+                    localStorage.setItem('email', data.email || '');
+                    localStorage.setItem('telephone', data.telephone || '');
+                    localStorage.setItem('photoUrl', data.photoUrl || '');
+
+                    showResult('loginResult', 
+                        `<span class="success">✅ CONNEXION RÉUSSIE</span>\n\n` +
+                        `<span class="badge badge-success">Token</span> ${data.token.substring(0, 30)}...\n` +
+                        `<span class="badge badge-info">Rôle</span> ${data.role}\n` +
+                        `<span class="badge badge-info">User ID</span> ${data.userId}\n` +
+                        `<span class="badge badge-info">Nom</span> ${data.nom} ${data.prenom}\n` +
+                        `<span class="badge badge-info">Email</span> ${data.email}\n\n` +
+                        `📝 Données stockées dans localStorage\n` +
+                        `➡️ Vous pouvez maintenant tester les autres fonctionnalités`,
+                        'success'
+                    );
+                } else {
+                    showResult('loginResult', 
+                        `<span class="error">❌ ERREUR DE CONNEXION</span>\n\n` +
+                        `Message: ${data.erreur || data.message || 'Erreur inconnue'}`,
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showResult('loginResult', 
+                    `<span class="error">❌ ERREUR RÉSEAU</span>\n\n` +
+                    `${error.message}\n\n` +
+                    `⚠️ Vérifiez que le backend est démarré sur le port 8084`,
+                    'error'
+                );
+            }
+        }
+
+        function checkToken() {
+            const token = localStorage.getItem('accessToken');
+            const role = localStorage.getItem('role');
+            const userId = localStorage.getItem('userId');
+
+            if (token) {
+                showResult('loginResult',
+                    `<span class="success">✅ TOKEN PRÉSENT</span>\n\n` +
+                    `<span class="badge badge-success">Token</span> ${token.substring(0, 50)}...\n` +
+                    `<span class="badge badge-info">Rôle</span> ${role || 'Non défini'}\n` +
+                    `<span class="badge badge-info">User ID</span> ${userId || 'Non défini'}\n\n` +
+                    `➡️ Vous êtes connecté, vous pouvez tester les autres fonctionnalités`,
+                    'success'
+                );
+            } else {
+                showResult('loginResult',
+                    `<span class="error">❌ AUCUN TOKEN</span>\n\n` +
+                    `Vous devez d'abord vous connecter`,
+                    'error'
+                );
+            }
+        }
+
+        async function getProfile() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    currentProfile = data;
+                    showResult('profileResult',
+                        `<span class="success">✅ PROFIL RÉCUPÉRÉ</span>\n\n` +
+                        `<span class="badge badge-info">ID</span> ${data.id}\n` +
+                        `<span class="badge badge-info">Prénom</span> ${data.prenom || '(vide)'}\n` +
+                        `<span class="badge badge-info">Nom</span> ${data.nom || '(vide)'}\n` +
+                        `<span class="badge badge-info">Email</span> ${data.email || '(vide)'}\n` +
+                        `<span class="badge badge-info">Téléphone</span> ${data.telephone || '(vide)'}\n` +
+                        `<span class="badge badge-info">Rôle</span> ${data.role || '(vide)'}\n` +
+                        `<span class="badge badge-info">Photo</span> ${data.photoUrl || '(vide)'}\n\n` +
+                        `📝 Profil complet:\n${JSON.stringify(data, null, 2)}`,
+                        'success'
+                    );
+                } else {
+                    showResult('profileResult',
+                        `<span class="error">❌ ERREUR</span>\n\n` +
+                        `Status: ${response.status}\n` +
+                        `Message: ${data.message || 'Erreur inconnue'}\n\n` +
+                        `⚠️ Vérifiez que vous êtes bien connecté`,
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showResult('profileResult',
+                    `<span class="error">❌ ERREUR RÉSEAU</span>\n\n${error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        function checkLocalStorage() {
+            const keys = ['accessToken', 'role', 'userId', 'nom', 'prenom', 'email', 'telephone', 'photoUrl'];
+            let result = '<span class="info">📦 CONTENU DU LOCALSTORAGE</span>\n\n';
+
+            keys.forEach(key => {
+                const value = localStorage.getItem(key);
+                if (value) {
+                    if (key === 'accessToken') {
+                        result += `<span class="badge badge-success">${key}</span> ${value.substring(0, 30)}...\n`;
+                    } else {
+                        result += `<span class="badge badge-info">${key}</span> ${value}\n`;
+                    }
+                } else {
+                    result += `<span class="badge badge-error">${key}</span> (vide)\n`;
+                }
+            });
+
+            showResult('profileResult', result, 'info');
+        }
+
+        function fillCurrentProfile() {
+            if (currentProfile) {
+                document.getElementById('updatePrenom').value = currentProfile.prenom || '';
+                document.getElementById('updateNom').value = currentProfile.nom || '';
+                document.getElementById('updateTelephone').value = currentProfile.telephone || '';
+                showResult('updateResult',
+                    `<span class="info">📋 FORMULAIRE REMPLI</span>\n\n` +
+                    `Les champs ont été remplis avec votre profil actuel.\n` +
+                    `Vous pouvez maintenant les modifier et enregistrer.`,
+                    'info'
+                );
+            } else {
+                showResult('updateResult',
+                    `<span class="warning">⚠️ PROFIL NON CHARGÉ</span>\n\n` +
+                    `Cliquez d'abord sur "Récupérer Mon Profil"`,
+                    'warning'
+                );
+            }
+        }
+
+        async function updateProfile() {
+            const prenom = document.getElementById('updatePrenom').value;
+            const nom = document.getElementById('updateNom').value;
+            const telephone = document.getElementById('updateTelephone').value;
+
+            if (!prenom || !nom) {
+                showResult('updateResult',
+                    `<span class="error">❌ CHAMPS OBLIGATOIRES</span>\n\n` +
+                    `Le prénom et le nom sont obligatoires`,
+                    'error'
+                );
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    method: 'PUT',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ prenom, nom, telephone })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    localStorage.setItem('nom', data.nom);
+                    localStorage.setItem('prenom', data.prenom);
+                    localStorage.setItem('telephone', data.telephone || '');
+
+                    showResult('updateResult',
+                        `<span class="success">✅ PROFIL MIS À JOUR</span>\n\n` +
+                        `<span class="badge badge-success">Prénom</span> ${data.prenom}\n` +
+                        `<span class="badge badge-success">Nom</span> ${data.nom}\n` +
+                        `<span class="badge badge-success">Téléphone</span> ${data.telephone || '(vide)'}\n\n` +
+                        `📝 localStorage mis à jour\n` +
+                        `➡️ Les modifications sont visibles dans l'application`,
+                        'success'
+                    );
+                } else {
+                    showResult('updateResult',
+                        `<span class="error">❌ ERREUR</span>\n\n` +
+                        `Message: ${data.message || 'Erreur inconnue'}`,
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showResult('updateResult',
+                    `<span class="error">❌ ERREUR RÉSEAU</span>\n\n${error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        async function changePassword() {
+            const oldPassword = document.getElementById('oldPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+
+            if (!oldPassword || !newPassword || !confirmPassword) {
+                showResult('passwordResult',
+                    `<span class="error">❌ CHAMPS OBLIGATOIRES</span>\n\n` +
+                    `Tous les champs sont obligatoires`,
+                    'error'
+                );
+                return;
+            }
+
+            if (newPassword.length < 8) {
+                showResult('passwordResult',
+                    `<span class="error">❌ MOT DE PASSE TROP COURT</span>\n\n` +
+                    `Le nouveau mot de passe doit contenir au moins 8 caractères`,
+                    'error'
+                );
+                return;
+            }
+
+            if (newPassword !== confirmPassword) {
+                showResult('passwordResult',
+                    `<span class="error">❌ MOTS DE PASSE DIFFÉRENTS</span>\n\n` +
+                    `Les deux mots de passe ne correspondent pas`,
+                    'error'
+                );
+                return;
+            }
+
+            try {
+                const response = await fetch(`${API_BASE}/auth/change-password`, {
+                    method: 'POST',
+                    headers: getAuthHeaders(),
+                    body: JSON.stringify({ oldPassword, newPassword })
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    showResult('passwordResult',
+                        `<span class="success">✅ MOT DE PASSE MODIFIÉ</span>\n\n` +
+                        `Votre mot de passe a été changé avec succès.\n\n` +
+                        `⚠️ IMPORTANT: Utilisez le nouveau mot de passe pour votre prochaine connexion\n\n` +
+                        `➡️ Vous pouvez maintenant vous déconnecter et vous reconnecter avec le nouveau mot de passe`,
+                        'success'
+                    );
+                    
+                    // Vider les champs
+                    document.getElementById('oldPassword').value = '';
+                    document.getElementById('newPassword').value = '';
+                    document.getElementById('confirmPassword').value = '';
+                } else {
+                    showResult('passwordResult',
+                        `<span class="error">❌ ERREUR</span>\n\n` +
+                        `Message: ${data.message || 'Erreur inconnue'}\n\n` +
+                        `💡 Vérifiez que l'ancien mot de passe est correct`,
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showResult('passwordResult',
+                    `<span class="error">❌ ERREUR RÉSEAU</span>\n\n${error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        async function verifyChanges() {
+            try {
+                const response = await fetch(`${API_BASE}/auth/me`, {
+                    method: 'GET',
+                    headers: getAuthHeaders()
+                });
+
+                const data = await response.json();
+
+                if (response.ok) {
+                    const localNom = localStorage.getItem('nom');
+                    const localPrenom = localStorage.getItem('prenom');
+                    const localTelephone = localStorage.getItem('telephone');
+
+                    let result = '<span class="success">✅ VÉRIFICATION COMPLÈTE</span>\n\n';
+                    result += '📊 COMPARAISON API vs localStorage:\n\n';
+
+                    // Prénom
+                    if (data.prenom === localPrenom) {
+                        result += `<span class="badge badge-success">Prénom</span> ✅ Synchronisé: ${data.prenom}\n`;
+                    } else {
+                        result += `<span class="badge badge-error">Prénom</span> ❌ Différent: API="${data.prenom}" vs Local="${localPrenom}"\n`;
+                    }
+
+                    // Nom
+                    if (data.nom === localNom) {
+                        result += `<span class="badge badge-success">Nom</span> ✅ Synchronisé: ${data.nom}\n`;
+                    } else {
+                        result += `<span class="badge badge-error">Nom</span> ❌ Différent: API="${data.nom}" vs Local="${localNom}"\n`;
+                    }
+
+                    // Téléphone
+                    if (data.telephone === localTelephone) {
+                        result += `<span class="badge badge-success">Téléphone</span> ✅ Synchronisé: ${data.telephone || '(vide)'}\n`;
+                    } else {
+                        result += `<span class="badge badge-error">Téléphone</span> ❌ Différent: API="${data.telephone}" vs Local="${localTelephone}"\n`;
+                    }
+
+                    result += '\n📝 Profil complet de l\'API:\n' + JSON.stringify(data, null, 2);
+
+                    showResult('verifyResult', result, 'success');
+                } else {
+                    showResult('verifyResult',
+                        `<span class="error">❌ ERREUR</span>\n\n` +
+                        `Impossible de récupérer le profil`,
+                        'error'
+                    );
+                }
+            } catch (error) {
+                showResult('verifyResult',
+                    `<span class="error">❌ ERREUR RÉSEAU</span>\n\n${error.message}`,
+                    'error'
+                );
+            }
+        }
+
+        function logout() {
+            localStorage.clear();
+            showResult('verifyResult',
+                `<span class="info">🚪 DÉCONNEXION</span>\n\n` +
+                `localStorage vidé\n` +
+                `➡️ Vous pouvez vous reconnecter avec vos nouveaux identifiants`,
+                'info'
+            );
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Test Login Parent</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .log { background: #f5f5f5; padding: 10px; margin: 10px 0; border-left: 3px solid #007bff; }
+        .error { border-left-color: #dc3545; }
+        .success { border-left-color: #28a745; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Test de Connexion Parent</h1>
+    
+    <div>
+        <button onclick="testParentLogin()">Test Login Parent</button>
+        <button onclick="testEnseignantLogin()">Test Login Enseignant</button>
+        <button onclick="clearStorage()">Vider localStorage</button>
+        <button onclick="showStorage()">Afficher localStorage</button>
+    </div>
+    
+    <div id="logs"></div>
+
+    <script>
+        const API_URL = 'http://localhost:8084/api/v1';
+        
+        function log(message, type = 'info') {
+            const logsDiv = document.getElementById('logs');
+            const logDiv = document.createElement('div');
+            logDiv.className = `log ${type}`;
+            logDiv.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            logsDiv.appendChild(logDiv);
+            console.log(message);
+        }
+
+        function clearStorage() {
+            localStorage.clear();
+            log('localStorage vidé', 'success');
+            showStorage();
+        }
+
+        function showStorage() {
+            log('=== Contenu du localStorage ===', 'info');
+            log(`accessToken: ${localStorage.getItem('accessToken') ? localStorage.getItem('accessToken').substring(0, 30) + '...' : 'NULL'}`, 'info');
+            log(`userId: ${localStorage.getItem('userId')}`, 'info');
+            log(`role: ${localStorage.getItem('role')}`, 'info');
+            log(`nom: ${localStorage.getItem('nom')}`, 'info');
+            log(`prenom: ${localStorage.getItem('prenom')}`, 'info');
+        }
+
+        async function testParentLogin() {
+            log('=== Test Login Parent ===', 'info');
+            clearStorage();
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: 'asmazribi2023@gmail.com',
+                        motDePasse: '050786nour'
+                    })
+                });
+
+                if (!response.ok) {
+                    log(`Erreur HTTP: ${response.status}`, 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                log(`Réponse reçue: ${JSON.stringify(data)}`, 'success');
+                
+                // Stocker comme le fait Angular
+                localStorage.setItem('accessToken', data.token || '');
+                localStorage.setItem('userId', String(data.userId || ''));
+                localStorage.setItem('role', (data.role || '').toUpperCase().replace('ROLE_', ''));
+                localStorage.setItem('nom', data.nom || '');
+                localStorage.setItem('prenom', data.prenom || '');
+                
+                log('Session stockée', 'success');
+                showStorage();
+                
+                // Vérifier getUserId
+                const storedUserId = Number(localStorage.getItem('userId'));
+                log(`getUserId() retournerait: ${storedUserId}`, storedUserId > 0 ? 'success' : 'error');
+                
+                if (storedUserId > 0) {
+                    log('✅ Navigation vers /parent-dashboard devrait fonctionner', 'success');
+                } else {
+                    log('❌ Navigation vers /parent-dashboard va échouer (userId = 0)', 'error');
+                }
+                
+            } catch (error) {
+                log(`Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        async function testEnseignantLogin() {
+            log('=== Test Login Enseignant ===', 'info');
+            log('⚠️ Vous devez avoir un compte enseignant dans la base de données', 'info');
+            log('Exemple: email: enseignant@gmail.com, password: enseignant123', 'info');
+            
+            const email = prompt('Email enseignant:', 'enseignant@gmail.com');
+            const password = prompt('Mot de passe:', 'enseignant123');
+            
+            if (!email || !password) {
+                log('Test annulé', 'error');
+                return;
+            }
+            
+            clearStorage();
+            
+            try {
+                const response = await fetch(`${API_URL}/auth/login`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        email: email,
+                        motDePasse: password
+                    })
+                });
+
+                if (!response.ok) {
+                    log(`Erreur HTTP: ${response.status}`, 'error');
+                    const errorText = await response.text();
+                    log(`Détails: ${errorText}`, 'error');
+                    return;
+                }
+
+                const data = await response.json();
+                log(`Réponse reçue: ${JSON.stringify(data)}`, 'success');
+                
+                // Stocker comme le fait Angular
+                localStorage.setItem('accessToken', data.token || '');
+                localStorage.setItem('userId', String(data.userId || ''));
+                localStorage.setItem('role', (data.role || '').toUpperCase().replace('ROLE_', ''));
+                localStorage.setItem('nom', data.nom || '');
+                localStorage.setItem('prenom', data.prenom || '');
+                
+                log('Session stockée', 'success');
+                showStorage();
+                
+                // Vérifier getUserId
+                const storedUserId = Number(localStorage.getItem('userId'));
+                log(`getUserId() retournerait: ${storedUserId}`, storedUserId > 0 ? 'success' : 'error');
+                
+                if (storedUserId > 0) {
+                    log('✅ Navigation vers /enseignant-dashboard devrait fonctionner', 'success');
+                } else {
+                    log('❌ Navigation vers /enseignant-dashboard va échouer (userId = 0)', 'error');
+                }
+                
+            } catch (error) {
+                log(`Erreur: ${error.message}`, 'error');
+            }
+        }
+
+        // Auto-test au chargement
+        window.onload = () => {
+            log('Page de test chargée', 'success');
+            log('Cliquez sur "Test Login Parent" pour tester', 'info');
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,166 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Absences</h3>
+    <button class="btn btn-primary btn-sm"
+            *ngIf="canManageAbsences() && selectedClasseId && eleves.length > 0"
+            (click)="openAddModal()">
+      ➕
+    </button>
+  </div>
+
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage">{{ errorMessage }}</div>
+
+  <!-- Controls -->
+  <div class="row g-2 mb-3">
+    <div class="col-md-3">
+      <label class="form-label">Classe</label>
+      <select class="form-select" [(ngModel)]="selectedClasseId" (ngModelChange)="loadClasseEleves()">
+        <option [ngValue]="null">-- Choisir --</option>
+        <option *ngFor="let c of classesWithEleves" [ngValue]="c.id">{{ c.nom }} ({{ c.eleveCount || 0 }} élèves)</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Date</label>
+      <input type="date" class="form-control" [(ngModel)]="selectedDate" (ngModelChange)="loadClasseEleves()">
+    </div>
+    <div class="col-md-3">
+      <label class="form-label">Séance</label>
+      <select class="form-select" [(ngModel)]="selectedSeance" (ngModelChange)="loadClasseEleves()">
+        <option value="MATIN">Matin</option>
+        <option value="APRES_MIDI">Après-midi</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- Attendance table -->
+  <div *ngIf="selectedClasseId && eleves.length > 0">
+    <h5>Feuille de présence</h5>
+    <div class="table-responsive mb-3">
+      <table class="table table-bordered align-middle">
+        <thead class="table-light">
+          <tr><th>Élève</th><th>Présent</th><th>Motif (si absent)</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of eleves" [class.table-danger]="getAttendanceEntry(e.id).absent">
+            <td>{{ e.nom }} {{ e.prenom }}</td>
+            <td class="text-center">
+              <div class="form-check form-switch d-flex justify-content-center">
+                <input class="form-check-input" type="checkbox"
+                       [checked]="!getAttendanceEntry(e.id).absent"
+                       (change)="getAttendanceEntry(e.id).absent = !$any($event.target).checked">
+              </div>
+            </td>
+            <td>
+              <input *ngIf="getAttendanceEntry(e.id).absent" type="text" class="form-control form-control-sm"
+                     placeholder="Motif (optionnel)"
+                     [ngModel]="getAttendanceEntry(e.id).motif"
+                     (ngModelChange)="getAttendanceEntry(e.id).motif = $event">
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <button class="btn btn-primary" *ngIf="canManageAbsences()" (click)="enregistrer()" [disabled]="saving">
+      <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+      {{ saving ? 'Enregistrement...' : 'Enregistrer les absences' }}
+    </button>
+  </div>
+
+  <div *ngIf="loadingEleves" class="text-center py-3">
+    <div class="spinner-border spinner-border-sm"></div> Chargement...
+  </div>
+  <div *ngIf="selectedClasseId && !loadingEleves && eleves.length === 0" class="alert alert-warning mt-3">
+    Aucun élève n'est affecté à cette classe. Assignez d'abord les élèves pour pouvoir saisir les absences.
+  </div>
+  <div *ngIf="classes.length > 0 && classesWithEleves.length === 0" class="alert alert-warning mt-3">
+    Aucune classe avec élèves n'est disponible pour l'appel.
+  </div>
+
+  <!-- History -->
+  <div *ngIf="selectedClasseId" class="mt-4">
+    <h5>Historique des absences</h5>
+    <div class="row g-2 mb-2">
+      <div class="col-md-3">
+        <input type="date" class="form-control form-control-sm" placeholder="Du"
+               [(ngModel)]="filterDateDebut" (ngModelChange)="loadHistory()">
+      </div>
+      <div class="col-md-3">
+        <input type="date" class="form-control form-control-sm" placeholder="Au"
+               [(ngModel)]="filterDateFin" (ngModelChange)="loadHistory()">
+      </div>
+    </div>
+    <div class="table-responsive">
+      <table class="table table-sm table-hover table-bordered">
+        <thead class="table-dark">
+          <tr>
+            <th>Date</th><th>Séance</th><th>Élève</th><th>Motif</th>
+            <th *ngIf="canManageAbsences()">Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of history">
+            <td>{{ a.date }}</td>
+            <td>{{ a.seance }}</td>
+            <td>{{ a.eleve?.nom }} {{ a.eleve?.prenom }}</td>
+            <td>
+              <input *ngIf="canManageAbsences()"
+                     type="text"
+                     class="form-control form-control-sm"
+                     [value]="a.motif"
+                     (blur)="updateAbsence(a.id, $any($event.target).value, a.seance)">
+              <span *ngIf="!canManageAbsences()">{{ a.motif || '—' }}</span>
+            </td>
+            <td *ngIf="canManageAbsences()">
+              <button class="btn btn-sm btn-outline-danger" (click)="confirmDeleteAbsence(a.id)">🗑</button>
+            </td>
+          </tr>
+          <tr *ngIf="!loadingHistory && history.length === 0">
+            <td [attr.colspan]="canManageAbsences() ? 5 : 4" class="text-center text-muted py-3">Aucun résultat</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal Ajouter une absence individuelle -->
+<div class="modal-overlay" *ngIf="showAddModal" style="position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:1050;display:flex;align-items:center;justify-content:center;">
+  <div class="modal-box" style="background:#fff;border-radius:10px;padding:24px;width:100%;max-width:440px;box-shadow:0 8px 32px rgba(0,0,0,.2);">
+    <h5 class="mb-3">➕</h5>
+
+    <div class="mb-2">
+      <label class="form-label fw-semibold">Élève <span class="text-danger">*</span></label>
+      <select class="form-select" [(ngModel)]="addForm.eleveId">
+        <option [ngValue]="null">-- Choisir un élève --</option>
+        <option *ngFor="let e of eleves" [ngValue]="e.id">{{ e.nom }} {{ e.prenom }}</option>
+      </select>
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label fw-semibold">Date <span class="text-danger">*</span></label>
+      <input type="date" class="form-control" [(ngModel)]="addForm.date">
+    </div>
+
+    <div class="mb-2">
+      <label class="form-label fw-semibold">Séance</label>
+      <select class="form-select" [(ngModel)]="addForm.seance">
+        <option value="MATIN">Matin</option>
+        <option value="APRES_MIDI">Après-midi</option>
+      </select>
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label fw-semibold">Motif (optionnel)</label>
+      <input type="text" class="form-control" [(ngModel)]="addForm.motif" placeholder="Ex: maladie, retard...">
+    </div>
+
+    <div class="d-flex justify-content-end gap-2">
+      <button class="btn btn-secondary" (click)="showAddModal = false">Annuler</button>
+      <button class="btn btn-primary" (click)="saveAbsence()" [disabled]="savingAdd || !addForm.eleveId">
+        <span *ngIf="savingAdd" class="spinner-border spinner-border-sm me-1"></span>
+        {{ savingAdd ? 'Enregistrement...' : 'Enregistrer' }}
+      </button>
+    </div>
+  </div>
+</div>

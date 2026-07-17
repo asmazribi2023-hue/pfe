@@ -1,0 +1,259 @@
+<div class="edt-page">
+
+  <!-- ── Alertes ── -->
+  <div class="alert alert-success" *ngIf="successMessage">✅ {{ successMessage }}</div>
+  <div class="alert alert-danger"  *ngIf="errorMessage && !showForm && !showDeleteModal">❌ {{ errorMessage }}</div>
+
+  <!-- ── Header ── -->
+  <div class="edt-header">
+    <div class="edt-title">
+      <h3>📅 Emploi du temps</h3>
+      <small>Année 2025–2026</small>
+    </div>
+
+    <div class="edt-controls">
+
+      <!-- Admin : sélecteur de classe + bouton ajouter -->
+      <ng-container *ngIf="authService.isAdmin()">
+        <select class="form-select"
+                [(ngModel)]="selectedClasseId"
+                (ngModelChange)="loadSlots()">
+          <option [ngValue]="null">— Choisir une classe —</option>
+          <option *ngFor="let c of classes" [ngValue]="c.id">{{ c.nom }}</option>
+        </select>
+
+      </ng-container>
+
+      <!-- Parent : sélecteur parmi les classes de ses enfants -->
+      <ng-container *ngIf="authService.isParent() && classesEnfants.length > 1">
+        <select class="form-select"
+                [(ngModel)]="selectedClasseId"
+                (ngModelChange)="loadSlots()">
+          <option *ngFor="let c of classesEnfants" [ngValue]="c.id">{{ c.nom }}</option>
+        </select>
+      </ng-container>
+
+      <!-- Enseignant : badge consultation seule -->
+      <span *ngIf="authService.isEnseignant()" class="badge-consultation">
+        👁 Consultation uniquement
+      </span>
+
+    </div>
+  </div>
+
+  <!-- ── Message sélection classe (admin) ── -->
+  <div *ngIf="authService.isAdmin() && !selectedClasseId && !loading"
+       class="alert alert-info">
+    📌 Sélectionnez une classe pour afficher son emploi du temps.
+  </div>
+
+  <!-- ── Message aucune classe (parent) ── -->
+  <div *ngIf="authService.isParent() && classesEnfants.length === 0 && !loading"
+       class="alert alert-info">
+    📌 Aucun enfant avec une classe assignée.
+  </div>
+
+  <!-- ── Chargement ── -->
+  <div *ngIf="loading" class="edt-empty">
+    <div class="spinner-border" style="color:#F0820F; width:36px; height:36px;"></div>
+    <p class="mt-3">Chargement de l'emploi du temps...</p>
+  </div>
+
+  <!-- ── Légende couleurs ── -->
+  <div class="legend" *ngIf="!loading && slots.length > 0">
+    <span class="legend-item"><span class="legend-dot s-amber-dot"></span> Arabe</span>
+    <span class="legend-item"><span class="legend-dot s-purple-dot"></span> Français</span>
+    <span class="legend-item"><span class="legend-dot s-teal-dot"></span> Anglais</span>
+    <span class="legend-item"><span class="legend-dot s-blue-dot"></span> Mathématiques</span>
+    <span class="legend-item"><span class="legend-dot s-orange-dot"></span> Sport</span>
+    <span class="legend-item"><span class="legend-dot s-green-dot"></span> Informatique</span>
+  </div>
+
+  <!-- ── Tableau emploi du temps ── -->
+  <div class="edt-grid-wrap"
+       *ngIf="!loading && slots.length > 0">
+    <table class="edt-table">
+      <thead>
+      <tr>
+        <th class="heure-th">Horaire</th>
+        <th *ngFor="let j of jours" class="jour-th">{{ j }}</th>
+      </tr>
+      </thead>
+      <tbody>
+      <tr *ngFor="let h of heures">
+
+        <!-- Colonne heure -->
+        <td class="heure-cell">
+          <span class="heure-debut">{{ h }}</span>
+          <span class="heure-sep">│</span>
+          <span class="heure-fin">{{ heures[heures.indexOf(h) + 1] || '' }}</span>
+        </td>
+
+        <!-- Cellules jours -->
+        <ng-container *ngFor="let j of jours">
+
+          <ng-container *ngIf="!isCovered(j, h)">
+
+            <!-- Créneau qui commence ici -->
+            <ng-container *ngIf="getSlotStarting(j, h) as slot">
+              <td class="slot-td"
+                  [attr.rowspan]="rowspanFor(slot)"
+                  [style.height.px]="rowspanFor(slot) * 52">
+                <div class="slot-card"
+                     [ngClass]="colorFor(slot.matiere?.nom)"
+                     [title]="slot.matiere?.nom + ' — ' + slot.enseignant?.nom + ' ' + slot.enseignant?.prenom">
+                  <div class="slot-top">
+                    <div class="slot-mat">{{ slot.matiere?.nom }}</div>
+                    <div class="slot-ens">
+                      {{ slot.enseignant?.nom }} {{ slot.enseignant?.prenom }}
+                    </div>
+                  </div>
+                  <div class="slot-bottom">
+                      <span class="slot-time">
+                        {{ slot.heureDebut }} – {{ slot.heureFin }}
+                      </span>
+                    <span *ngIf="slot.salle" class="slot-salle">🚪 {{ slot.salle }}</span>
+                  </div>
+                  <!-- Boutons icônes admin uniquement -->
+                  <div class="slot-icon-actions" *ngIf="authService.isAdmin()">
+                    <button class="btn-slot-edit"
+                            (click)="$event.stopPropagation(); openEditForm(slot)"
+                            title="Modifier">
+                      ✏️
+                    </button>
+                    <button class="btn-slot-del"
+                            (click)="$event.stopPropagation(); confirmDelete(slot.id)"
+                            title="Supprimer">
+                      🗑
+                    </button>
+                  </div>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Cellule vide — cliquable seulement pour l'admin -->
+            <td *ngIf="!getSlotStarting(j, h)" class="slot-td slot-td-empty">
+              <div class="slot-empty"
+                   *ngIf="authService.isAdmin()"
+                   (click)="openAddForm()"
+                   title="Ajouter un créneau ici">
+              </div>
+            </td>
+
+          </ng-container>
+
+        </ng-container>
+      </tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ── Aucun créneau ── -->
+  <div *ngIf="!loading && slots.length === 0 && (selectedClasseId || authService.isEnseignant())"
+       class="edt-empty">
+    <div class="icon">📭</div>
+    <p>Aucun créneau enregistré pour le moment.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ── Formulaire ajouter / modifier (MODALE) ──
+  ══════════════════════════════════════════════════════ -->
+  <div *ngIf="showForm && authService.isAdmin()" class="modal-overlay">
+    <div class="modal-box form-modal">
+
+      <div class="modal-form-header">
+        <h6>{{ editingId ? '✏️ Modifier le créneau' : '➕ Nouveau créneau' }}</h6>
+        <button class="btn-close-form" (click)="cancelForm()">✕</button>
+      </div>
+
+      <div class="alert alert-danger" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+
+      <div class="form-grid">
+
+        <div class="form-field">
+          <label>Jour</label>
+          <select class="form-select" [(ngModel)]="currentSlot.jour">
+            <option *ngFor="let j of jours" [value]="j">{{ j }}</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Matière</label>
+          <select class="form-select" [(ngModel)]="currentSlot.matiereId">
+            <option [ngValue]="null">— Choisir —</option>
+            <option *ngFor="let m of matieres" [ngValue]="m.id">{{ m.nom }}</option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Enseignant</label>
+          <select class="form-select" [(ngModel)]="currentSlot.enseignantId">
+            <option [ngValue]="null">— Choisir —</option>
+            <option *ngFor="let e of enseignants" [ngValue]="e.id">
+              {{ e.nom }} {{ e.prenom }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-field">
+          <label>Heure début</label>
+          <input type="time" class="form-control" [(ngModel)]="currentSlot.heureDebut">
+        </div>
+
+        <div class="form-field">
+          <label>
+            Heure fin
+            <span *ngIf="dureeLabel" class="duree-badge">{{ dureeLabel }}</span>
+          </label>
+          <input type="time" class="form-control" [(ngModel)]="currentSlot.heureFin">
+        </div>
+
+        <div class="form-field">
+          <label>Salle</label>
+          <input type="text" class="form-control"
+                 placeholder="Ex: Salle 12"
+                 [(ngModel)]="currentSlot.salle">
+        </div>
+
+      </div>
+
+      <!-- Aperçu durée -->
+      <div class="duree-preview" *ngIf="dureeLabel">
+        ⏱ Ce créneau durera <strong>{{ dureeLabel }}</strong>
+        et occupera
+        <strong>
+          {{ (heureToMinutes(currentSlot.heureFin) - heureToMinutes(currentSlot.heureDebut)) / 60 | number:'1.0-1' }}
+          ligne(s)
+        </strong>
+        dans le tableau.
+      </div>
+
+      <div class="form-actions">
+        <button class="btn-cancel" (click)="cancelForm()">Annuler</button>
+        <button class="btn-save" (click)="save()" [disabled]="saving">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editingId ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════
+       ── Modale confirmation suppression ──
+  ══════════════════════════════════════════════════════ -->
+  <div *ngIf="showDeleteModal" class="modal-overlay">
+    <div class="modal-box confirm-modal">
+      <div class="modal-warning-icon">
+        <span style="font-size:28px;">⚠️</span>
+      </div>
+      <h5 class="modal-confirm-title">Confirmation</h5>
+      <p class="modal-confirm-msg">Supprimer ce créneau ?</p>
+      <div class="modal-confirm-actions">
+        <button class="btn-confirm-yes" (click)="onConfirmDelete()">Oui</button>
+        <button class="btn-confirm-no"  (click)="onCancelDelete()">Annuler</button>
+      </div>
+    </div>
+  </div>
+
+</div>

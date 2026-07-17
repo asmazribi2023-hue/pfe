@@ -1,0 +1,147 @@
+<div class="container mt-4">
+
+  <!-- Header -->
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>Gestion des Parents</h3>
+    <button class="btn btn-primary" (click)="openAddModal()">➕</button>
+  </div>
+
+  <!-- Alerts -->
+  <div class="alert alert-success" *ngIf="successMessage">{{ successMessage }}</div>
+  <div class="alert alert-danger" *ngIf="errorMessage && !saving">{{ errorMessage }}</div>
+
+  <!-- Search -->
+  <div class="mb-3">
+    <input type="text" class="form-control" placeholder="Rechercher par nom, prénom ou email..."
+           [(ngModel)]="searchTerm" (ngModelChange)="onSearch($event)">
+  </div>
+
+  <!-- Table -->
+  <div class="table-responsive">
+    <table class="table table-hover table-bordered align-middle">
+      <thead class="table-dark">
+        <tr>
+          <th>Nom</th>
+          <th>Prénom</th>
+          <th>Email</th>
+          <th>Téléphone</th>
+          <th>Enfants</th>
+          <th>Status</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let p of parents">
+          <td>{{ p.nom }}</td>
+          <td>{{ p.prenom }}</td>
+          <td>{{ p.email }}</td>
+          <td>{{ p.telephone }}</td>
+          <td>
+            <span class="badge bg-info text-dark me-1" *ngFor="let e of p.enfants">
+              {{ e.nom }} {{ e.prenom }}
+            </span>
+            <span *ngIf="!p.enfants || p.enfants.length === 0" class="text-muted">-</span>
+          </td>
+          <td>
+            <span class="badge" [class.bg-success]="p.active" [class.bg-secondary]="!p.active"
+                  style="cursor:pointer" (click)="toggleStatus(p)">
+              {{ p.active ? 'Actif' : 'Inactif' }}
+            </span>
+          </td>
+          <td>
+            <button class="btn btn-sm btn-outline-primary me-1" (click)="openEditModal(p)" title="Modifier">✏️</button>
+            <button class="btn btn-sm btn-outline-danger" (click)="confirmDelete(p.id)" title="Supprimer">🗑</button>
+          </td>
+        </tr>
+        <tr *ngIf="!loading && parents.length === 0">
+          <td colspan="7" class="text-center text-muted py-4">Aucun résultat</td>
+        </tr>
+        <tr *ngIf="loading">
+          <td colspan="7" class="text-center py-4">
+            <div class="spinner-border spinner-border-sm me-2"></div>Chargement...
+          </td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal Ajouter / Modifier Parent -->
+<div class="modal fade" id="parentModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content">
+
+      <div class="modal-header" style="background:#FFF8F0; border-bottom:1.5px solid #EDD9BE; padding:14px 20px;">
+        <h5 class="modal-title"
+            style="font-size:16px; font-weight:700; color:#3D2800;">
+          {{ editingId ? '✏️ Modifier' : '➕ Ajouter' }} un parent
+        </h5>
+        <button type="button" class="btn-close" (click)="closeModal()"></button>
+      </div>
+
+      <div class="modal-body" style="padding:20px 24px;">
+        <div class="alert alert-danger py-2" *ngIf="errorMessage">❌ {{ errorMessage }}</div>
+
+        <form [formGroup]="form">
+          <div class="ens-form-grid">
+
+            <!-- Nom -->
+            <div class="ens-field">
+              <label>Nom <span class="text-danger">*</span></label>
+              <input class="form-control form-control-sm" formControlName="nom"
+                     placeholder="Nom"
+                     [class.is-invalid]="form.get('nom')?.invalid && form.get('nom')?.touched">
+              <div class="invalid-feedback">Obligatoire</div>
+            </div>
+
+            <!-- Prénom -->
+            <div class="ens-field">
+              <label>Prénom <span class="text-danger">*</span></label>
+              <input class="form-control form-control-sm" formControlName="prenom"
+                     placeholder="Prénom"
+                     [class.is-invalid]="form.get('prenom')?.invalid && form.get('prenom')?.touched">
+              <div class="invalid-feedback">Obligatoire</div>
+            </div>
+
+            <!-- Email (pleine largeur) -->
+            <div class="ens-field ens-field-full">
+              <label>Email <span class="text-danger">*</span></label>
+              <input type="email" class="form-control form-control-sm" formControlName="email"
+                     placeholder="email@exemple.com"
+                     [class.is-invalid]="form.get('email')?.invalid && form.get('email')?.touched">
+              <div class="invalid-feedback">Email invalide</div>
+            </div>
+
+            <!-- Téléphone -->
+            <div class="ens-field">
+              <label>Téléphone</label>
+              <input class="form-control form-control-sm" formControlName="telephone"
+                     placeholder="+216 XX XXX XXX">
+            </div>
+
+            <!-- Mot de passe (création seulement) -->
+            <div class="ens-field" *ngIf="!editingId">
+              <label>Mot de passe <span class="text-danger">*</span></label>
+              <input type="password" class="form-control form-control-sm" formControlName="motDePasse"
+                     placeholder="Min. 8 caractères"
+                     [class.is-invalid]="form.get('motDePasse')?.invalid && form.get('motDePasse')?.touched">
+              <div class="invalid-feedback">Minimum 8 caractères</div>
+            </div>
+
+          </div>
+        </form>
+      </div>
+
+      <div class="modal-footer" style="background:#FFF8F0; border-top:1.5px solid #EDD9BE; padding:12px 20px;">
+        <button class="btn btn-sm btn-secondary" (click)="closeModal()">Annuler</button>
+        <button class="btn btn-sm btn-primary" (click)="onSubmit()"
+                [disabled]="saving || form.invalid"
+                style="background:#F0820F; border-color:#F0820F;">
+          <span *ngIf="saving" class="spinner-border spinner-border-sm me-1"></span>
+          {{ saving ? 'Enregistrement...' : (editingId ? 'Modifier' : 'Ajouter') }}
+        </button>
+      </div>
+
+    </div>
+  </div>
+</div>

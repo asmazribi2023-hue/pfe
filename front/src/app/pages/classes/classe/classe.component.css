@@ -1,0 +1,103 @@
+/* Styles globaux dans src/styles.css */
+/* ══════════════════════════════════════════════════════
+   CONFIRMATION DIALOG
+══════════════════════════════════════════════════════ */
+.confirm-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+.confirm-box {
+  background: #fff;
+  border-radius: 16px;
+  padding: 40px 36px 32px;
+  width: 420px;
+  max-width: 90vw;
+  text-align: center;
+  animation: slideUp 0.22s ease;
+}
+
+@keyframes slideUp {
+  from { transform: translateY(20px); opacity: 0; }
+  to   { transform: translateY(0);    opacity: 1; }
+}
+
+.confirm-icon {
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+  border: 3px solid #F0820F;
+  color: #F0820F;
+  font-size: 36px;
+  font-weight: 900;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 20px;
+}
+
+.confirm-title {
+  font-size: 22px;
+  font-weight: 700;
+  color: #3D2800;
+  margin-bottom: 12px;
+  font-family: 'Segoe UI', Arial, sans-serif;
+}
+
+.confirm-msg {
+  font-size: 15px;
+  color: #7A5C3A;
+  margin-bottom: 28px;
+  line-height: 1.5;
+}
+
+.confirm-actions {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+}
+
+.confirm-btn-oui {
+  padding: 10px 36px;
+  background: #6C63FF;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+.confirm-btn-oui:hover {
+  background: #5248d4;
+  transform: translateY(-1px);
+}
+
+.confirm-btn-non {
+  padding: 10px 36px;
+  background: #6c757d;
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  font-family: inherit;
+  transition: background 0.15s, transform 0.1s;
+}
+.confirm-btn-non:hover {
+  background: #565e64;
+  transform: translateY(-1px);
+}
